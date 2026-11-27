@@ -153,6 +153,7 @@ Migration guides from other libraries:
 
 - **from-ioredis.md** - Migration from ioredis, key differences, serialization changes
 - **from-redis-node.md** - Migration from node-redis, API differences
+- **from-upstash-search.md** - Moving an Upstash Search (@upstash/search) index to Redis Search with hybrid fields
 
 ## Common Mistakes (Especially for LLMs)
 

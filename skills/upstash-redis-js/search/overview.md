@@ -10,6 +10,7 @@ Redis Search is a full-text search and secondary indexing extension for Upstash 
 - Filtering and sorting with type-safe queries
 - Aggregations and analytics (averages, histograms, facets)
 - Autocomplete and typo-tolerant search
+- Semantic and hybrid search over `s.hybrid()` fields, with no embedding API or vector database to run
 - Faceted navigation (e-commerce categories, filters)
 
 ## Packages
@@ -67,6 +68,8 @@ const index = await redis.search.createIndex({
 - `.fast()` - (BOOL, DATE) Enable fast filtering
 - `.from("fieldName")` - Map index field to a different field name in the stored data
 
+The text of `s.hybrid()` fields and of `$ann` queries is sent to OpenAI to be embedded. Use `s.string()` for fields whose content must not be sent to a third party.
+
 ### Data Types
 
 - `"json"` - Index JSON documents stored with `redis.json.set()` or `redis.set()`. Supports nested schemas with `s.object()`
@@ -82,6 +85,8 @@ For detailed usage of each command category, see:
 - [commands/aggregating.md](./commands/aggregating.md) - Aggregations: metrics ($avg, $sum, $min, $max), buckets ($terms, $range, $histogram), facets
 - [commands/index-management.md](./commands/index-management.md) - Create, describe, drop indexes; wait for indexing
 - [commands/aliases.md](./commands/aliases.md) - Manage index aliases for zero-downtime reindexing
+
+Moving an index from Upstash Search (`@upstash/search`)? See [../migrations/from-upstash-search.md](../migrations/from-upstash-search.md).
 
 ## Pitfalls
 
