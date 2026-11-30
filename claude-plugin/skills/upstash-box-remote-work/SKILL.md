@@ -1,6 +1,6 @@
 ---
 name: upstash-box-remote-work
-description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, or a screenshot of a running app, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, a code factory that turns a list of tasks into a list of pull requests, or when the deliverable is a video, screen recording, demo or timelapse of a browser, web app, terminal program or agent run. Applies whenever the session has the box_* and blob_* MCP tools, even when Upstash is not named.
+description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, or a screenshot of a running app, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, a code factory that turns a list of tasks into a list of pull requests, or when the deliverable is a video, screen recording, demo or timelapse of a browser, web app or agent run. Applies whenever the session has the box_* and blob_* MCP tools, even when Upstash is not named.
 license: MIT
 metadata:
   author: Upstash
@@ -140,35 +140,14 @@ drive the box from there with `@upstash/box` (`box.browser.recordings`, and
 `box.browser.cdpUrl()` for Playwright), and delete the key when done.
 
 **What gets recorded.** The box browser: every tab, following the foreground
-one, at a fixed resolution. Anything else has to be put into the browser. A
-terminal program goes through `ttyd` (Debian has no package: download a
-pinned release such as 1.7.7 of `ttyd.x86_64` from github.com/tsl0922/ttyd,
-check it against that release's `SHA256SUMS` with
-`sha256sum -c --ignore-missing SHA256SUMS`, since the list covers every
-build and only one is downloaded, and run it only if it reports OK) attached to a fixed-size `tmux` session;
-send input with `tmux send-keys -l` in small chunks, since TUIs collapse
-bracketed pastes; `tmux set -g status off`, or the status bar is in every
-frame. Stay in one tab where you can: a newly opened tab is not reliably
-followed.
+one, at a fixed resolution. Anything else has to be put into the browser.
+Stay in one tab where you can: a newly opened tab is not reliably followed.
 
-**Running an agent or CLI in the box.** When the video only needs an agent
-at work, run the prompt through the Box runner: it already has a model key.
-A CLI agent started by hand (OpenCode, Claude Code) has no model credentials,
-since the box's key reaches only prompts the runner starts. Sign it in with
-its own OAuth login, never with a model API key: don't ask the user for one
-or move one into the box. A login
-that waits on a localhost OAuth callback cannot be tunneled (Box SSH refuses
-`-L`). If the CLI lets you set the redirect URI (OpenCode: `oauth.redirect_uri`
-in `opencode.json`), point it at a Box preview URL: the callback server still
-binds 127.0.0.1 on the URI's port (443 for https, allowed unprivileged), and
-previews reach only 0.0.0.0, so relay the preview port to it for the duration
-of the grant. Otherwise run the login in the box, let the user approve in
-their own browser, and have them paste back the failed
-`http://127.0.0.1:<port>/...` URL to `curl` inside the box before the CLI
-stops waiting. The consent screen picks the account, so the resources the
-recording relies on must exist in that account. For unattended agent runs,
-workspace instructions that rule out clarifying questions keep a take from
-stalling.
+**Recording an agent at work.** Run the prompt through the Box runner: it
+already has a model key. Don't start a CLI agent by hand to record it, and
+don't ask the user for a model API key or move one into the box. For
+unattended runs, workspace instructions that rule out clarifying questions
+keep a take from stalling.
 
 **Limits.** A recording lasts at most 600 s and stops by itself after 3
 minutes without a pixel change. A box holds one active recording; a leftover
@@ -182,8 +161,7 @@ structured output (a session export, logs, API responses) rather than from
 the screen, and convert both to video time. Anchor on the end, not the start:
 capture begins about 2 s after `startedAt`, so the first frame is
 `endedAt - <file duration>` (ffprobe), and `startedAt` puts every cut early.
-Text scraped from a terminal breaks at line wraps. Redirect large CLI output
-to a file; pipes can truncate it.
+Redirect large CLI output to a file; pipes can truncate it.
 
 **Editing** (ffmpeg):
 
@@ -197,9 +175,7 @@ to a file; pipes can truncate it.
 - A headless recording has no pointer and no address bar. Draw a cursor and a
   click marker where input happens, and draw the URL when the address
   matters. Take positions from Playwright bounding boxes (scroll the element
-  into view first), or for a terminal from ttyd's `window.term`: cell size is
-  the `.xterm-screen` rect divided by `cols` and `rows`, and the row and
-  column come from searching `term.buffer.active`.
+  into view first).
 - Make the cursor look hand-moved. Use a small, thin, anti-aliased arrow
   (about 25 px tall at 1280x800) with a soft shadow. Ease each move in and
   out (smootherstep) along a slight curve (a quadratic Bezier with the control
@@ -231,12 +207,11 @@ recording is running (it is the same browser). Publish the video with
 **Between takes.** An agent recorded with box tools lists what exists before
 it creates anything: a box left by the previous take makes it skip the clone
 and reuse that box. Delete leftovers first, or say "a fresh box" in the
-prompt. Boxes the recorded agent creates live in the account it consented
-to, which is not necessarily the one your own session can see.
+prompt.
 
 **Several recordings.** One box per recording, driven in parallel by
 subagents when the client has them. Never share a recording box between
-agents: the tmux server, the browser and the recording slot are per box, and
+agents: the browser and the recording slot are per box, and
 two agents silently kill each other's sessions and overwrite each other's
 files.
 
@@ -273,7 +248,5 @@ files.
   `setsid ... &`, poll in later calls, and check the process is still alive.
 - `pkill -f <pattern>` in `box_exec` also matches the calling shell's own
   command line and kills the call (exit 143). Write `pkill -f 'patter[n]'`.
-- `tmux kill-server` followed at once by `tmux new-session` can fail with
-  "server exited unexpectedly"; wait for the old server to exit first.
 - The `node` image has no PIL or ImageMagick. `sudo apt-get install` what you
   need, or write small PNGs with Python's `zlib`.
