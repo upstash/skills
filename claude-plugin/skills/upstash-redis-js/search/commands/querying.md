@@ -305,7 +305,7 @@ Boost the score of specific conditions:
 
 ## Hybrid Search
 
-`s.hybrid()` fields are full-text searchable like `s.string()` fields and are also embedded for semantic search. Retrievers go at the root of `filter`:
+`s.hybrid()` fields are full-text searchable like `s.string()` fields and are also embedded for semantic search. The embeddings are created for you on write and on query, so there is no embedding API or vector to manage, and `waitIndexing()` waits for them too. Retrievers go at the root of `filter`:
 
 ```typescript
 const index = await redis.search.createIndex({
@@ -315,35 +315,34 @@ const index = await redis.search.createIndex({
   schema: s.object({ description: s.hybrid(), category: s.keyword() }),
 });
 
-// Search by meaning
+// By meaning: finds "earplugs that keep airplane cabin sound out"
 await index.query({
-  filter: {
-    $ann: {
-      field: "description",
-      query: "block noise on a flight",
-      filter: { category: "travel" },
-    },
-  },
+  filter: { $ann: { field: "description", query: "block noise on a flight" } },
 });
 
-// Merge full-text and semantic results with Reciprocal Rank Fusion
+// Hybrid: full-text and semantic results merged with Reciprocal Rank Fusion
+const scope = { category: "audio" };
 await index.query({
   filter: {
     $rrf: {
       retrievers: [
-        { $standard: { query: { description: "noise cancelling" }, weight: 2 } },
-        { $ann: { field: "description", query: "noise cancelling" } },
+        { $standard: { query: { $must: [{ description: "noise cancelling" }, scope] }, weight: 2 } },
+        { $ann: { field: "description", query: "noise cancelling", filter: scope } },
       ],
+      window: 100, // needed for offset; keep it the same on every page
     },
   },
   limit: 10,
+  offset: 10,
 });
 ```
 
-- `$ann` only takes a `HYBRID` field. Optional `profile` is `"fast"`, `"balanced"` (default) or `"precise"`.
-- `$rrf` merges 2 to 10 retrievers: plain filters, `$standard` or `$ann`. Optional `rankConstant` (default 60) and `window` (results taken from each retriever, defaults to `limit`). `weight` is only valid inside `$rrf`.
-- A retriever cannot be nested inside `$must`, `$should` or `$mustNot`.
-- `count()` and `aggregate()` accept `$standard` and `$rrf`, but not `$ann`.
+- **Filter every retriever.** `$rrf` has no filter of its own, and a filter on the full-text side alone still lets `$ann` return documents outside it.
+- **`$ann` has no cutoff.** It returns the nearest `limit` documents, related or not, so a hybrid query does not come back empty. Its score is a similarity from 0 to 1: about 0.8 for a close match, and still about 0.55 for a nonsense query. `$rrf` scores are `weight / (rankConstant + rank)` summed over the retrievers, so they are small and only compare within one query.
+- **Paging.** `offset` with `$rrf` throws unless `window` is set, and `limit` cannot exceed `window` (which defaults to `limit`). `offset` on a root `$ann` is approximate and pages can overlap, so query a larger `limit` once and slice it.
+- `$ann` takes one `HYBRID` field. To search several by meaning, add one `$ann` per field to `$rrf`, which merges 2 to 10 retrievers: plain filters, `$standard` or `$ann`. `weight` is only valid inside `$rrf`. Optional `profile` is `"fast"`, `"balanced"` (default) or `"precise"`, and optional `rankConstant` defaults to 60.
+- Not supported: `orderBy` with `$ann` or `$rrf`. `scoreFunc` and `highlight` with a root `$ann` (both work with `$rrf`, where `highlight` marks the full-text matches only). `$ann` in `count()` and `aggregate()`, which accept `$standard` and `$rrf`. A retriever inside `$must`, `$should`, `$mustNot` or another `$rrf`.
+- Each `$ann` query embeds its text first, which adds about 150 to 200 ms, so debounce search-as-you-type.
 
 ## Counting
 

@@ -9,7 +9,7 @@ metadata:
 
 # Upstash Search Documentation
 
-This skill covers **Upstash Search** (`@upstash/search`), a standalone managed search product. It is not **Upstash Redis Search**, the search extension that runs inside an Upstash Redis database (`redis.search` in `@upstash/redis`); use the `upstash-redis-js` skill for that.
+This skill covers **Upstash Search** (`@upstash/search`), a standalone managed search product. It is not **Upstash Redis Search**, the search extension that runs inside an Upstash Redis database (`redis.search` in `@upstash/redis`); use the `upstash-redis-js` skill for that. To move an index there, follow `migrations/from-upstash-search.md` in that skill.
 
 ## Bundled docs and source
 
