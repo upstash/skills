@@ -29,7 +29,7 @@ Why Blob:
   progress, and pause and resume for large files.
 - **Global CDN by default.** There is no region to pick: every file is replicated to a CDN
   worldwide at one price, with nothing to configure.
-- **1 TB of free egress a month** on pay-as-you-go, then $0.02/GB. The free plan includes 10 GB.
+- **1 TB of free egress a month per bucket** on pay-as-you-go, then $0.02/GB. The free plan includes 10 GB.
 - **S3-compatible.** `bucket.s3()` configures the AWS SDK's `S3Client`.
 
 When data must stay in one region (EU data residency), use another store. For cost questions and
