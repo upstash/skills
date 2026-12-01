@@ -82,10 +82,9 @@ const script = await box.getInitCommand()
 await box.deleteInitCommand()
 
 // Bulk delete (static, by ID). An empty or blank id list throws — it is never
-// read as "everything". Omit snapshotIds entirely to delete all snapshots.
+// read as "everything". Pass the ids of boxes and snapshots you created.
 await Box.delete({ boxIds: ["box_1", "box_2"] })
 const { deleted } = await Box.deleteSnapshots({ snapshotIds: ["snap_1"] })
-await Box.deleteSnapshots() // delete all
 ```
 
 ### Account-level env vars
@@ -93,7 +92,7 @@ await Box.deleteSnapshots() // delete all
 Injected into every box you create.
 
 ```ts
-await Box.setEnv("API_TOKEN", "secret")
+await Box.setEnv("API_TOKEN", process.env.API_TOKEN!)
 const env = await Box.listEnv()          // values are masked
 await Box.setAllEnv({ A: "1", B: "2" })  // full replace — unlisted keys are removed
 await Box.deleteEnv("API_TOKEN")
@@ -152,7 +151,7 @@ stream.result // final output
 // Fire-and-forget with webhook
 await box.agent.run({
   prompt: "Run tests",
-  webhook: { url: "https://example.com/hook", headers: { Authorization: "Bearer ..." } },
+  webhook: { url: "https://example.com/hook", headers: { Authorization: `Bearer ${process.env.WEBHOOK_TOKEN}` } },
 })
 ```
 
@@ -454,7 +453,7 @@ const execSchedule = await box.schedule.exec({
   command: ["bash", "-c", "date >> /workspace/home/cron.log"],
   folder: "/workspace/home",            // optional cwd override
   webhookUrl: "https://example.com/hook",
-  webhookHeaders: { Authorization: "Bearer ..." },
+  webhookHeaders: { Authorization: `Bearer ${process.env.WEBHOOK_TOKEN}` },
 })
 
 const agentSchedule = await box.schedule.agent({
@@ -465,7 +464,7 @@ const agentSchedule = await box.schedule.agent({
   options: { maxBudgetUsd: 1.0, effort: "high" },
   timeout: 300_000,
   webhookUrl: "https://example.com/hook",
-  webhookHeaders: { Authorization: "Bearer ..." },
+  webhookHeaders: { Authorization: `Bearer ${process.env.WEBHOOK_TOKEN}` },
 })
 
 const schedules = await box.schedule.list()
@@ -629,7 +628,7 @@ const ebox = await EphemeralBox.create({
   env: { API_KEY: "..." },
   labels: ["scratch"], // settable at create time; filter via Box.list({ label })
   networkPolicy: { mode: "deny-all" },
-  attachHeaders: { "api.stripe.com": { Authorization: "Bearer sk_live_..." } },
+  attachHeaders: { "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` } },
 })
 
 ebox.networkPolicy
@@ -719,7 +718,7 @@ const box = await Box.create({
 
   // Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
   attachHeaders: {
-    "api.stripe.com": { Authorization: "Bearer sk_live_..." },
+    "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
     "*.example.com": { "X-Custom-Token": "secret123" },
   },
 })

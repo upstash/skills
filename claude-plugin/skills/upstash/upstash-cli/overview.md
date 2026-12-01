@@ -196,15 +196,11 @@ Each `--cors` origin is `http(s)://host[:port]` with no path or trailing slash (
 
 `blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); with `--token`, or with neither and `UPSTASH_BLOB_TOKEN` set, it needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
 
-```bash
-upstash blob credentials <bucket>
-# prints accessKeyId, secretAccessKey, sessionToken, bucket, endpoint and expiresAt
-```
-
-Give the S3 client those values as `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`, then use the printed `bucket` and `endpoint`:
+The output carries `secretAccessKey` and `sessionToken`, so don't print it into the conversation. Load the keys into the shell in the same command that uses them, and read only `bucket` and `endpoint`:
 
 ```bash
-aws s3 cp image.png s3://<bucket>/image.png --endpoint-url <endpoint> --region auto
+eval "$(upstash blob credentials <bucket> | jq -r '@sh "export AWS_ACCESS_KEY_ID=\(.accessKeyId) AWS_SECRET_ACCESS_KEY=\(.secretAccessKey) AWS_SESSION_TOKEN=\(.sessionToken) S3_BUCKET=\(.bucket) S3_ENDPOINT=\(.endpoint)"')" \
+  && aws s3 cp image.png "s3://$S3_BUCKET/image.png" --endpoint-url "$S3_ENDPOINT" --region auto
 ```
 
 ### Blob objects

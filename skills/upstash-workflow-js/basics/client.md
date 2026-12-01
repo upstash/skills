@@ -63,8 +63,10 @@ await client.cancel({
   filter: { label: ["tenant-42", "tenant-43"], flowControlKey: "user-key" },
   count: 50,
 });
-await client.cancel({ all: true });
+await client.cancel({ all: true }); // every active run
 ```
+
+Cancelling runs and deleting DLQ entries can't be undone. Use a filter or ids for the runs you mean; use `all: true` only when the user asks for it.
 
 - Filter fields: `workflowUrl` or `workflowUrlStartingWith` (mutually exclusive), `label`, `flowControlKey`, `host`, `path`, `callerIp`, `fromDate`, `toDate`.
 - An array value matches any of its entries (OR). Separate fields are combined with AND.
