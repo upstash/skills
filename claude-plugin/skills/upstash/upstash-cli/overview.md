@@ -196,10 +196,12 @@ Each `--cors` origin is `http(s)://host[:port]` with no path or trailing slash (
 
 `blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); with `--token`, or with neither and `UPSTASH_BLOB_TOKEN` set, it needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
 
-The output carries `secretAccessKey` and `sessionToken`, so don't print it into the conversation. Load the keys into the shell in the same command that uses them, and read only `bucket` and `endpoint`:
+The output carries `secretAccessKey` and `sessionToken`, so don't print it into the conversation. Load the keys into the shell in the same command that uses them, and read only `bucket` and `endpoint`. Capture the exports first and continue only if that step succeeded: `pipefail` catches a failing `blob credentials`, and `jq -e` with `select` rejects empty or incomplete output, so a failed mint never falls through to an upload with credentials left over in the shell:
 
 ```bash
-eval "$(upstash blob credentials <bucket> | jq -r '@sh "export AWS_ACCESS_KEY_ID=\(.accessKeyId) AWS_SECRET_ACCESS_KEY=\(.secretAccessKey) AWS_SESSION_TOKEN=\(.sessionToken) S3_BUCKET=\(.bucket) S3_ENDPOINT=\(.endpoint)"')" \
+creds="$(set -o pipefail; upstash blob credentials <bucket> \
+  | jq -er 'select(.accessKeyId and .secretAccessKey and .sessionToken) | @sh "export AWS_ACCESS_KEY_ID=\(.accessKeyId) AWS_SECRET_ACCESS_KEY=\(.secretAccessKey) AWS_SESSION_TOKEN=\(.sessionToken) S3_BUCKET=\(.bucket) S3_ENDPOINT=\(.endpoint)"')" \
+  && eval "$creds" \
   && aws s3 cp image.png "s3://$S3_BUCKET/image.png" --endpoint-url "$S3_ENDPOINT" --region auto
 ```
 
