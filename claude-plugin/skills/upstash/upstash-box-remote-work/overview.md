@@ -1,7 +1,7 @@
 A box is a sandboxed Linux container in the cloud with a shell, a filesystem,
 git, an optional headless Chromium, and public URLs for its ports. Everything
 here goes through the remote Upstash MCP server. There is no SDK to install
-and no API key in the environment (recording videos is the exception, see below): the server forwards the session's OAuth
+and no API key in the environment: the server forwards the session's OAuth
 token to the Box API, and screenshot bytes travel from the box to Blob
 without passing through the server.
 
@@ -48,7 +48,6 @@ grant.
 | `box_schedules` | create, list, get, update, pause, resume, delete cron schedules (UTC) that run a command or an agent prompt in a box |
 | `box_config`, `box_env` | a running box's model, labels, skills, MCP servers, network policy, git identity and init command; account-level env vars for boxes created afterwards |
 | `box_metrics`, `box_account` | CPU, memory, disk and token usage of one box; cost, billing and logs across every box |
-| `box_apikey` | list, create, delete Box API keys for a deployed app or CI (the key outlives the OAuth grant, so tell the user to revoke it when done); `read_only: true` makes a key that can only read and run exec, for monitoring or debugging |
 | `blob_bucket` | list, get, stats, create (defaults to `visibility: public`), delete (empty buckets only), reset_token |
 | `blob_object` | list (by `prefix`), delete (by `paths`) the objects in a bucket |
 | `blob_upload_url` | presigned PUT URLs for paths in a bucket, plus `public_url` on public buckets |
@@ -123,88 +122,10 @@ found in it.
 - A `live_view` URL lets a person watch a box's browser tab as it works
   (frames out, no input in); hand it over for long runs.
 
-## Recording videos in a box
+## Recording videos
 
-Recording is not an MCP tool yet, so this is the one flow that needs the SDK.
-Create a key with `box_apikey` `create`, keep it in a file inside the box,
-drive the box from there with `@upstash/box` (`box.browser.recordings`, and
-`box.browser.cdpUrl()` for Playwright), and delete the key when done.
-
-**What gets recorded.** The box browser: every tab, following the foreground
-one, at a fixed resolution. Anything else has to be put into the browser.
-Stay in one tab where you can: a newly opened tab is not reliably followed.
-
-**Recording an agent at work.** Run the prompt through the Box runner: it
-already has a model key. Don't start a CLI agent by hand to record it, and
-don't ask the user for a model API key or move one into the box. For
-unattended runs, workspace instructions that rule out clarifying questions
-keep a take from stalling.
-
-**Limits.** A recording lasts at most 600 s and stops by itself after 3
-minutes without a pixel change. A box holds one active recording; a leftover
-one makes the next `start` return 409, so stop it in a crash handler and
-before every start. Record everything you intend to show, including waits you
-plan to speed up; a gap cannot be edited back in.
-
-**Timing.** Cut from timestamps, not by eye. Log the wall-clock time of every
-action your script takes, take the recorded program's own timeline from
-structured output (a session export, logs, API responses) rather than from
-the screen, and convert both to video time. Anchor on the end, not the start:
-capture begins about 2 s after `startedAt`, so the first frame is
-`endedAt - <file duration>` (ffprobe), and `startedAt` puts every cut early.
-Redirect large CLI output to a file; pipes can truncate it.
-
-**Editing** (ffmpeg):
-
-- Speed up long waits instead of cutting them out; a hard cut reads as a
-  glitch. Use round factors (5, 10, 20, 50x), let the segment's length follow
-  from the factor, and show the factor on screen as a solid green pill with
-  dark text in a corner (`box=1:boxcolor=0x00d48a`), not a translucent badge:
-  it has to read at a glance over any background.
-- Say what is happening in on-screen text: a short caption per step, held
-  long enough to read (about 0.7 s or more), thinned out when steps come fast.
-- A headless recording has no pointer and no address bar. Draw a cursor and a
-  click marker where input happens, and draw the URL when the address
-  matters. Take positions from Playwright bounding boxes (scroll the element
-  into view first).
-- Make the cursor look hand-moved. Use a small, thin, anti-aliased arrow
-  (about 25 px tall at 1280x800) with a soft shadow. Ease each move in and
-  out (smootherstep) along a slight curve (a quadratic Bezier with the control
-  point pushed sideways), let it arrive a beat before the click, and add a
-  faint drift while it rests. Mark a click with a short press (a slightly
-  smaller sprite for about 0.15 s) and a thin ripple that grows and fades
-  over about 0.4 s, not a solid ring. Hold the cursor at each segment
-  boundary so it does not glide toward the next segment's position.
-- Render the ripple as a PNG sequence and delay one copy per click with
-  `tpad`. Put the filtergraph in `-filter_complex_script`; commas inside a
-  quoted expression still need `\,` (the sketch below leaves that out).
-
-```text
-[0:v]trim=T0:T1,setpts=(PTS-STARTPTS)/20,fps=30,
-  drawtext=text='20x':fontcolor=0x062b1f:box=1:boxcolor=0x00d48a:boxborderw=10:x=w-tw-30:y=26,
-  drawtext=text='<step>':enable='between(t,2.0,2.8)'[fast]
-[ripple]format=rgba,tpad=start_duration=<click t>:color=0x00000000[r]
-[v][r]overlay=x=<cx-36>:y=<cy-36>:eof_action=pass[v2]
-[v2][cursor]overlay=eval=frame:enable='between(t,A,B)':
-  x='st(0,clip((t-T0)/D,0,1));st(1,ld(0)^3*(ld(0)*(6*ld(0)-15)+10));
-     (1-ld(1))^2*X0+2*(1-ld(1))*ld(1)*XC+ld(1)^2*X1':y='...'
-```
-
-Review cuts on an `ffmpeg ... tile=3x3` contact sheet served with
-`python3 -m http.server` and opened with `box_browser`, never while a
-recording is running (it is the same browser). Publish the video with
-`blob_upload_url`.
-
-**Between takes.** An agent recorded with box tools lists what exists before
-it creates anything: a box left by the previous take makes it skip the clone
-and reuse that box. Delete leftovers first, or say "a fresh box" in the
-prompt.
-
-**Several recordings.** One box per recording, driven in parallel by
-subagents when the client has them. Never share a recording box between
-agents: the browser and the recording slot are per box, and
-two agents silently kill each other's sessions and overwrite each other's
-files.
+Recording a box's browser is not available through the MCP server yet. Tell
+the user, and offer screenshots or a `live_view` URL instead.
 
 ## Gotchas
 

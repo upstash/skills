@@ -63,7 +63,7 @@ See the [QStash Local Development skill](../../upstash-qstash-js/fundamentals/lo
 
 ## 1. Start the QStash Local Development Server
 
-If you'd rather manage the dev server yourself instead of using the automatic flow above, run the CLI manually.
+Prefer the automatic flow above: it needs no credentials in the env file. If the user wants to manage the dev server themselves, ask them to run the CLI and copy the printed values into `.env`.
 
 Use the QStash CLI:
 
@@ -78,7 +78,7 @@ The CLI prints:
 - QSTASH_NEXT_SIGNING_KEY
 - Local server URL (default: `http://127.0.0.1:8080`)
 
-Set these values in your `.env` file so your workflow client uses the local environment.
+The user sets these values in `.env` so the workflow client uses the local environment. Don't copy them from the CLI output yourself.
 
 ---
 

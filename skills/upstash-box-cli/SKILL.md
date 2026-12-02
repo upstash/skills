@@ -18,13 +18,10 @@ npm i -g @upstash/box-cli
 
 ## Authentication
 
-Every command needs an API key, or it fails with "API token required". Set it once,
-or pass `--token` on any single command. Create one at
-https://console.upstash.com/box.
-
-```bash
-export UPSTASH_BOX_API_KEY=box_...
-```
+Every command needs an API key in `UPSTASH_BOX_API_KEY`, or it fails with "API token
+required". Ask the user to create one at https://console.upstash.com/box and set it in
+their shell profile or env file themselves. Don't ask for the key in the conversation,
+and don't write it into a command (`--token`, `export`).
 
 A read-only key (created with **Read Only** in the console) can list and inspect boxes,
 read logs and files, and run `box exec` as a restricted user that can't write to the

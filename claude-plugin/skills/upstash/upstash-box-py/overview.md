@@ -81,10 +81,9 @@ script = box.get_init_command()
 box.delete_init_command()
 
 # Bulk delete (classmethods, by ID). An empty or blank id list raises BoxError —
-# it is never read as "everything". Omit snapshot_ids entirely to delete all.
+# it is never read as "everything". Pass the ids of boxes and snapshots you created.
 Box.delete_boxes(box_ids=["box_1", "box_2"])  # JS static `delete` is `delete_boxes` here
 Box.delete_snapshots(snapshot_ids=["snap_1"])
-Box.delete_snapshots()  # delete all
 ```
 
 ### Account-level env vars
@@ -92,7 +91,7 @@ Box.delete_snapshots()  # delete all
 Injected into every box you create.
 
 ```python
-Box.set_env("API_TOKEN", "secret")
+Box.set_env("API_TOKEN", os.environ["API_TOKEN"])
 env = Box.list_env()  # values are masked
 Box.set_all_env({"A": "1", "B": "2"})  # full replace — unlisted keys are removed
 Box.delete_env("API_TOKEN")
@@ -156,7 +155,7 @@ for chunk in stream:
 # Fire-and-forget with webhook
 box.agent.run(
     prompt="Run tests",
-    webhook={"url": "https://example.com/hook", "headers": {"Authorization": "Bearer ..."}},
+    webhook={"url": "https://example.com/hook", "headers": {"Authorization": f"Bearer {os.environ['WEBHOOK_TOKEN']}"}},
 )
 ```
 
@@ -477,7 +476,7 @@ exec_schedule = box.schedule.exec(
     command=["bash", "-c", "date >> /workspace/home/cron.log"],
     folder="/workspace/home",  # optional cwd override
     webhook_url="https://example.com/hook",
-    webhook_headers={"Authorization": "Bearer ..."},
+    webhook_headers={"Authorization": f"Bearer {os.environ['WEBHOOK_TOKEN']}"},
 )
 
 agent_schedule = box.schedule.agent(
@@ -488,7 +487,7 @@ agent_schedule = box.schedule.agent(
     options={"max_budget_usd": 1.0, "effort": "high"},
     timeout=300_000,
     webhook_url="https://example.com/hook",
-    webhook_headers={"Authorization": "Bearer ..."},
+    webhook_headers={"Authorization": f"Bearer {os.environ['WEBHOOK_TOKEN']}"},
 )
 
 schedules = box.schedule.list()
@@ -661,7 +660,7 @@ ebox = EphemeralBox.create(
     env={"API_KEY": "..."},
     labels=["scratch"],  # settable at create time; filter via Box.list(label=...)
     network_policy={"mode": "deny-all"},
-    attach_headers={"api.stripe.com": {"Authorization": "Bearer sk_live_..."}},
+    attach_headers={"api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"}},
 )
 
 ebox.network_policy
@@ -751,7 +750,7 @@ box = Box.create(
     },
     # Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
     attach_headers={
-        "api.stripe.com": {"Authorization": "Bearer sk_live_..."},
+        "api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"},
         "*.example.com": {"X-Custom-Token": "secret123"},
     },
 )
