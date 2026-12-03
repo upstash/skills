@@ -352,11 +352,11 @@ can still talk to Chromium directly over CDP, which is the escape hatch at the
 end of this section.
 
 ```bash
-box browser open https://example.com    # prints the tab id
+box browser open http://localhost:3000  # prints the tab id
 box browser tabs
 box browser content                     # title, url, text, links
 box browser screenshot -o page.png
-box browser goto https://example.com/login
+box browser goto http://localhost:3000/login
 box browser act "click the login button"
 box browser close
 box browser cdp-url                     # drive it with Playwright instead
