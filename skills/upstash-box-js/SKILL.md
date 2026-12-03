@@ -672,6 +672,9 @@ Expose box ports as public URLs with optional auth.
 const publicURL = await box.getPublicURL(3000)
 // publicURL: { url: "https://{id}-3000.preview.box.upstash.com", port }
 
+// The auth variants return a credential once: hand it to the person who asked,
+// out of band, and never log it. An agent gives the user the CLI command
+// (`box public-url <port> --basic-auth`) instead of calling these itself.
 const authed = await box.getPublicURL(3000, { bearerToken: true })
 // authed: { url, port, token }
 
