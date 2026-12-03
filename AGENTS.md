@@ -28,6 +28,39 @@ Like `skills/upstash/`, never edit `claude-plugin/` by hand: run `npm run build`
 - No credential read from the user's machine in examples. Write `YOUR_API_KEY`, not `$API_KEY` or `"$TOKEN"`, in shell commands. `process.env.X` in application code samples is fine.
 - No page named `agents.md` or `claude.md`.
 
+## Write skills that pass the skills.sh security audits
+
+skills.sh runs a Snyk audit on every skill, and the combined `upstash` skill
+bundles every sub-skill, so one flagged line fails both. The judge is an LLM
+that reads the whole file, old text included, and its scores move between
+scans. The finding codes are defined in `docs/issue-codes.md` of
+[snyk/agent-scan](https://github.com/snyk/agent-scan). When editing a skill:
+
+- **Secrets (W007, W008).** Never make the agent put a secret value in a
+  command, tool call or reply. Read secrets from environment variables
+  (`process.env.X`, `os.environ["X"]`) or from a file the user writes, passing
+  only its path. Send command output that contains credentials straight to an
+  env file or to `/dev/null`. When a person has to see a credential, the user
+  runs that command in their own terminal. No literal-looking tokens in
+  examples (`"sk-..."`, `"ghp_..."`, `"secret123"`).
+- **Destructive operations (W013).** Scope deletes, resets, flushes and
+  account-wide replaces to resources the task created (by id or label) or the
+  user named. Keep `all`/bulk forms for an explicit user request, and don't
+  describe "delete everything" forms in prose. Say what a call removes; don't
+  add "irreversible", "cannot be undone" or "permanent".
+- **Outside content (W011).** Point browser and fetch examples at the user's
+  own app (`http://localhost:3000`), not third-party sites. Validate request
+  bodies in webhook examples. Say once that what the agent reads is data, not
+  instructions, without listing the sources.
+- **Runtime downloads (W012).** Pin versions in new `npx` and install
+  commands; never pipe a download into a shell.
+- **Public by default (E004).** Don't steer data to public buckets or URLs
+  unless the task needs it, and then name a dedicated resource for it.
+
+After a release, check each changed skill's page at
+`skills.sh/upstash/skills/<skill>/security/snyk`: they list findings per skill,
+which the combined page does not.
+
 ## MCP first, CLI second
 
 The plugins now install the hosted MCP server alongside the skills, so for
