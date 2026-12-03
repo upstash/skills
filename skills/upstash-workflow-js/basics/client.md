@@ -63,10 +63,10 @@ await client.cancel({
   filter: { label: ["tenant-42", "tenant-43"], flowControlKey: "user-key" },
   count: 50,
 });
-await client.cancel({ all: true }); // every active run
+await client.cancel({ all: true }); // every active run: only on the user's explicit request
 ```
 
-Cancelling runs and deleting DLQ entries can't be undone. Use a filter or ids for the runs you mean; use `all: true` only when the user asks for it.
+Cancel runs and delete DLQ entries by ids or a filter that covers only the runs the task is about. `all: true` is for an explicit user request.
 
 - Filter fields: `workflowUrl` or `workflowUrlStartingWith` (mutually exclusive), `label`, `flowControlKey`, `host`, `path`, `callerIp`, `fromDate`, `toDate`.
 - An array value matches any of its entries (OR). Separate fields are combined with AND.
@@ -167,7 +167,7 @@ await client.dlq.delete({ filter: { label: "tenant-42", fromDate: 1640995200000 
 // filter and all calls process up to count messages (default 100) and return a cursor
 let cursor: string | undefined;
 do {
-  const result = await client.dlq.delete({ all: true, count: 100, cursor });
+  const result = await client.dlq.delete({ filter: { label: "tenant-42" }, count: 100, cursor });
   cursor = result.cursor;
 } while (cursor);
 ```

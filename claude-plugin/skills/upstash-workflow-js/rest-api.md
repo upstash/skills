@@ -152,7 +152,7 @@ All are optional; original values are reused if omitted.
 
 • **Resume only works if workflow code before the failed step stays unchanged**. Any change may cause resume to fail.  
 • **Bulk operations process max 100 items per request**. Repeat the call with the returned `cursor` until it comes back empty.  
-• **Deleting a DLQ entry is permanent**; once removed, it cannot be resumed or restarted.  
+• **Delete a DLQ entry only after resume and restart are ruled out**: a deleted entry can no longer be resumed or restarted. Pass the ids or a filter for the entries the task is about.  
 • **Failure callback reruns are independent** and do not affect workflow execution. They only retry the failure-notification step.  
 • **Prefix matching on workflowRunId** can unintentionally match more runs than expected—use full ID for precision.
 

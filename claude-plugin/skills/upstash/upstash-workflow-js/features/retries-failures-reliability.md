@@ -204,7 +204,7 @@ await client.dlq.cancelFailureFunction({ dlqId: "dlq-5" }); // Stop an in-progre
 await client.dlq.delete({ filter: { label: "tenant-42" } }); // Remove entries
 ```
 
-`resume`, `restart` and `delete` accept an id, an array of ids, `{ filter }` or `{ all: true }`. See basics/client for filters and cursor handling.
+`resume`, `restart` and `delete` accept an id, an array of ids, `{ filter }` or `{ all: true }` (only on the user's explicit request). See basics/client for filters and cursor handling.
 
 ### Pitfalls
 
