@@ -608,8 +608,9 @@ recording = handle.stop()
 #                  mp4_size_bytes, segment_count, markers, stopped_reason,
 #                  max_duration_seconds, expires_at, playlist_url)
 # markers: BrowserRecordingMarker(type="tab_switch", at_ms, end_ms, label, tab_id)
-# expires_at is epoch ms (videos retained 14 days); playlist_url is API-served — fetch it
-# with an `X-Box-Api-Key: <api_key>` header (hls.js / Safari / ffplay).
+# expires_at is epoch ms (videos retained 14 days). playlist_url is API-served and needs
+# the account key, so get the file with download() below, which authenticates for you.
+# To stream it from your own server, send `X-Box-Api-Key` set from os.environ.
 all_recordings = box.browser.recordings.list()
 one_recording = box.browser.recordings.get(recording.id)
 

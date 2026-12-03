@@ -581,8 +581,9 @@ const recording = await handle.stop()
 // recording: { id, boxId, status, startedAt, endedAt, durationMs, sizeBytes, mp4SizeBytes,
 //              segmentCount, markers, stoppedReason, maxDurationSeconds, expiresAt, playlistUrl }
 // markers: { type: "tab_switch", atMs, endMs?, label?, tabId? }
-// expiresAt is epoch ms (videos retained 14 days); playlistUrl is API-served — fetch it
-// with an `X-Box-Api-Key: <apiKey>` header (hls.js / Safari / ffplay).
+// expiresAt is epoch ms (videos retained 14 days). playlistUrl is API-served and needs
+// the account key, so get the file with download() below, which authenticates for you.
+// To stream it from your own server, send `X-Box-Api-Key` set from process.env.
 const all = await box.browser.recordings.list()
 const one = await box.browser.recordings.get(recording.id)
 
