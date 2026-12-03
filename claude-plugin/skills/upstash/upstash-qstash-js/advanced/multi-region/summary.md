@@ -327,14 +327,21 @@ await receiver.verify({
 
 When setting up multi-region, test messages from both regions:
 
-```bash
-# Trigger messages from US region
-curl -X POST https://qstash-us-east-1.upstash.io/v2/publish/... \
-  -H "Authorization: Bearer YOUR_US_EAST_1_QSTASH_TOKEN"
+```typescript
+import { Client } from "@upstash/qstash";
 
-# Trigger messages from EU region
-curl -X POST https://qstash.upstash.io/v2/publish/... \
-  -H "Authorization: Bearer YOUR_EU_CENTRAL_1_QSTASH_TOKEN"
+const us = new Client({
+  token: process.env.US_EAST_1_QSTASH_TOKEN!,
+  baseUrl: process.env.US_EAST_1_QSTASH_URL,
+});
+const eu = new Client({
+  token: process.env.EU_CENTRAL_1_QSTASH_TOKEN!,
+  baseUrl: process.env.EU_CENTRAL_1_QSTASH_URL,
+});
+
+const url = "https://your-app.com/api/webhook";
+await us.publishJSON({ url, body: { test: "us-east-1" } });
+await eu.publishJSON({ url, body: { test: "eu-central-1" } });
 ```
 
 ### Gradual Migration
