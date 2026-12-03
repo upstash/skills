@@ -35,19 +35,21 @@ export const { POST } = serve(async (context) => {
   await context.call("trigger-external", {
     url: "https://api.example.com/process",
     method: "POST",
-    body: { webhookUrl: webhook.webhookUrl },
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ webhookUrl: webhook.webhookUrl }),
   });
 
   // Loop: wait for progress updates until service signals completion
-  let updates = [];
+  const updates: { progress: number }[] = [];
   while (true) {
     const res = await context.waitForWebhook(`wait update`, webhook, "5m");
 
     if (res.timeout) break; // no progress received
 
     const req = res.request;
-    const payload = await req.json();
-    updates.push(payload);
+    // Anyone with the URL can post here: keep only bodies with the expected shape
+    const body = (await req.json()) as { progress?: unknown };
+    if (typeof body?.progress === "number") updates.push({ progress: body.progress });
 
     if (req.headers.get("x-task-finished") === "true") break;
   }
