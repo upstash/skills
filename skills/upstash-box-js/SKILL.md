@@ -766,7 +766,8 @@ try {
 }
 ```
 
-Shell into a box directly (Box API key is the SSH password):
+For an interactive shell, the user can ssh in with their Box API key as the
+password; the agent does not enter the key:
 
 ```bash
 ssh <box-id>@us-east-1.box.upstash.com

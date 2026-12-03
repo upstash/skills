@@ -131,8 +131,9 @@ The remote shell is `sh`, not bash. A heredoc inside `box exec` fails with
 `Syntax error: redirection unexpected`; write the file with `box files write - `
 instead, or wrap the command in `bash -c` when the box has bash.
 
-For an interactive shell, ssh straight in. The box id is the user and the Box
-API key is the password:
+For an interactive shell, the user can ssh in from their own terminal: the box
+id is the user and their Box API key is the password. The agent does not enter
+the key.
 
 ```bash
 ssh <box-id>@us-east-1.box.upstash.com
