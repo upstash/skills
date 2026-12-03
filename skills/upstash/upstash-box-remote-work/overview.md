@@ -48,7 +48,7 @@ grant.
 | `box_schedules` | create, list, get, update, pause, resume, delete cron schedules (UTC) that run a command or an agent prompt in a box |
 | `box_config`, `box_env` | a running box's model, labels, skills, MCP servers, network policy, git identity and init command; account-level env vars for boxes created afterwards |
 | `box_metrics`, `box_account` | CPU, memory, disk and token usage of one box; cost, billing and logs across every box |
-| `blob_bucket` | list, get, stats, create (defaults to `visibility: public`), delete (empty buckets only), reset_token |
+| `blob_bucket` | list, get, stats, create (defaults to `visibility: public`; pass `visibility` explicitly), delete (empty buckets only), reset_token |
 | `blob_object` | list (by `prefix`), delete (by `paths`) the objects in a bucket |
 | `blob_upload_url` | presigned PUT URLs for paths in a bucket, plus `public_url` on public buckets |
 | `blob_download_url` | presigned GET URLs (at most 10 minutes), the way to read a private bucket |
@@ -88,9 +88,12 @@ grant.
    bytes}` returns. Look while you work, save the ones that count, and pass
    `full_page: true` for long pages.
 6. **Publish screenshots.** GitHub's attachment endpoint rejects the box's
-   token, so images go through Blob. `blob_bucket` `list`, and `create` a
-   **public** one if none fits (private buckets only serve short-lived
-   signed URLs, from `blob_download_url`). `blob_upload_url` with `bucket_id`
+   token, so images go through Blob. They must be public to render in the PR,
+   so they go in one bucket named `pr-screenshots` that holds PR screenshots
+   and nothing else (`blob_bucket` `list`, and `create` it with
+   `visibility: public` if it is missing). A screenshot that shows private
+   data goes in a private bucket instead, linked with `blob_download_url`.
+   `blob_upload_url` with `bucket_id`
    and
    `files: [{path: "<repo>/<branch>/after.png", content_type: "image/png", size: <bytes>}]`,
    minted right before use (a URL lives at most 10 minutes). Then `box_exec`
@@ -153,7 +156,7 @@ the user, and offer screenshots or a `live_view` URL instead.
 - `blob_upload_url` headers are signed. A missing or changed `content-type`
   or `cache-control` → 403 from storage (`SignatureDoesNotMatch`). An expired
   URL → mint again.
-- Bucket names are account-wide. Reuse one bucket such as `agent-proof` with
+- Bucket names are account-wide. Reuse the `pr-screenshots` bucket with
   per-repo prefixes rather than creating one per run, and clear old files with
   `blob_object` `list` and `delete`.
 - `box_browser` fails with "browser is not enabled for this box" unless the
