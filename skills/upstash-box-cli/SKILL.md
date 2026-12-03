@@ -87,7 +87,8 @@ box create --no-repl --attach-headers-file headers.json
 (`{"api.stripe.com": {"Authorization": "Bearer ..."}}`), and those headers are
 injected into matching outbound requests from the box. There is an
 `--attach-header host:Name=value` form too, but the value lands in `ps` and in
-shell history, so prefer the file for anything secret.
+shell history, so prefer the file for anything secret. The user writes the file;
+pass its path, and don't read or print it.
 
 A skill id has three parts, `owner/repo/skill-name`. A malformed one is only
 warned about server-side, so the box comes up with the skill silently absent.
@@ -109,10 +110,11 @@ Clean up when the work is done. Boxes cost money while they exist:
 ```bash
 box pause                   # keeps the workspace, resumes on the next command
 box resume                  # rarely needed; any command resumes a paused box
-box delete --yes            # irreversible; --yes is required without a terminal
+box delete --yes            # removes the box and its workspace; --yes is needed without a terminal
 ```
 
-Delete only boxes you created for the task; ask the user before deleting any other box.
+Delete the boxes this task created, by the ids `box create` printed. Ask before
+touching any other box.
 
 Never run `box create` or `box connect` without `--no-repl`: they open an
 interactive REPL and will hang. `box from-snapshot` takes `--no-repl` too.
@@ -138,8 +140,9 @@ The remote shell is `sh`, not bash. A heredoc inside `box exec` fails with
 `Syntax error: redirection unexpected`; write the file with `box files write - `
 instead, or wrap the command in `bash -c` when the box has bash.
 
-For an interactive shell, ssh straight in. The box id is the user and the Box
-API key is the password:
+For an interactive shell, the user can ssh in from their own terminal: the box
+id is the user and their Box API key is the password. The agent does not enter
+the key.
 
 ```bash
 ssh <box-id>@us-east-1.box.upstash.com
@@ -228,8 +231,9 @@ box config init-command set 'cd /workspace/home && node server.js > server.log 2
 ```
 
 Reply with the URL itself, not just "it is running". Say that the box keeps costing
-money until `box delete --yes`, and that the URL is public to anyone who has it —
-`box public-url 3000 --basic-auth` puts credentials in front of it.
+money until `box delete --yes`, and that the URL is public to anyone who has it.
+If the page shows private data, ask the user first: publish it as is, or have them
+run `box public-url 3000 --basic-auth` in their own terminal to protect it.
 
 ## Files
 
@@ -279,8 +283,6 @@ not survive shell quoting. `-` reads stdin.
 
 `box git exec` takes git's arguments without the leading `git`, and passes git's exit
 code through.
-
-Private repos and PRs need a token at creation: `box create --no-repl --git-token YOUR_GITHUB_TOKEN`.
 
 ## Attaching a screenshot to a pull request or issue
 
@@ -358,11 +360,11 @@ can still talk to Chromium directly over CDP, which is the escape hatch at the
 end of this section.
 
 ```bash
-box browser open https://example.com    # prints the tab id
+box browser open http://localhost:3000  # prints the tab id
 box browser tabs
 box browser content                     # title, url, text, links
 box browser screenshot -o page.png
-box browser goto https://example.com/login
+box browser goto http://localhost:3000/login
 box browser act "click the login button"
 box browser close
 box browser cdp-url                     # drive it with Playwright instead
@@ -505,7 +507,7 @@ this one:
 box env set KEY VAL                    # applies to boxes created after this
 box env list
 box env delete KEY
-box env set-all A=1 B=2                # replaces every var, does not merge
+box env set-all A=1 B=2                # replaces every var for future boxes; only when the user asks
 ```
 
 Labels belong to one box and take its id as the first argument. They do not read
@@ -545,11 +547,10 @@ box files mkdir -p a/b/c                           # -p creates missing parents
 box files stat --follow link                       # resolve a final symlink
 
 box git clone --branch main --depth 1 <url>        # shallow, single branch
-box git clone --github-token YOUR_GITHUB_TOKEN <url>          # private repository
 box git commit -m "msg" --author-name N --author-email E
 box git push --branch feature/x                    # names the branch to push
 
-box public-url 3000 --bearer-token       # or --basic-auth; both generate credentials
+box public-url 3000 --bearer-token       # or --basic-auth; prints a generated credential: the user runs it
 box use --unset                          # drop this directory's .box, never a parent's
 
 box schedule agent --cron "0 9 * * *" --model <m> --effort high --timeout 300 --webhook-url <url> "..."

@@ -42,12 +42,7 @@ Recommended: run `upstash login` once per machine. Prompts for email and a Devel
 upstash login
 ```
 
-Alternatives — env vars (also auto-loaded from a `.env` in cwd), or `--email` / `--api-key` inline, or `--env-path <path>` to point at a specific `.env`:
-
-```bash
-export UPSTASH_EMAIL=you@example.com
-export UPSTASH_API_KEY=your_api_key
-```
+Without a login, the CLI reads `UPSTASH_EMAIL` and `UPSTASH_API_KEY` from the environment or from a `.env` in cwd. The user sets those themselves; point at another file with `--env-path <path>`.
 
 Precedence: flags > env vars > `.env` > saved config. Prefer a **read-only** API key for agents when possible — mutations fail at the API, the same way they would in the console.
 
@@ -70,7 +65,7 @@ upstash redis create --name <name> --region <region> [--read-regions <r1> <r2>]
 upstash redis create-branch --db-id <id> --name <branch-name>
 upstash redis delete --db-id <id> [--dry-run]
 upstash redis rename --db-id <id> --name <new-name>
-upstash redis reset-password --db-id <id>
+upstash redis reset-password --db-id <id> > upstash-credentials.json   # prints the new password
 upstash redis stats --db-id <id>
 
 upstash redis enable-tls --db-id <id>
@@ -99,11 +94,11 @@ upstash redis backup {enable,disable}-daily --db-id <id>
 ### Redis exec (REST, not the Developer API key)
 
 ```bash
-upstash redis exec --db-url <url> --db-token <token> SET key value
-upstash redis exec --db-url <url> --db-token <token> --json '["SET","key","value"]'
+upstash redis exec SET key value
+upstash redis exec --json '["SET","key","value"]'
 ```
 
-`--db-url` / `--db-token` fall back to `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, so set those (below) rather than passing the token on the command line.
+`redis exec` reads `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; set them as shown below.
 
 ### Redis credentials
 
@@ -138,7 +133,7 @@ upstash vector get --index-id <id>
 upstash vector create --name <name> --region <region> --similarity-function <fn> --dimension-count <n> [--type payg] [--index-type <type>] [--embedding-model <m>] [--sparse-embedding-model <m>]
 upstash vector delete --index-id <id> [--dry-run]
 upstash vector rename --index-id <id> --name <new-name>
-upstash vector reset-password --index-id <id>
+upstash vector reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
 upstash vector set-plan --index-id <id> --plan <free|payg|fixed>
 upstash vector transfer --index-id <id> --target-account <id>
 upstash vector stats                             # aggregate across all indexes
@@ -155,7 +150,7 @@ upstash search get --index-id <id>
 upstash search create --name <name> --region <region> --type <free|payg|fixed>
 upstash search delete --index-id <id> [--dry-run]
 upstash search rename --index-id <id> --name <new-name>
-upstash search reset-password --index-id <id>
+upstash search reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
 upstash search transfer --index-id <id> --target-account <id>
 upstash search stats
 upstash search index-stats --index-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
@@ -168,7 +163,7 @@ Regions: `eu-west-1`, `us-central1`.
 ```bash
 upstash qstash list                              # run first; maps region → id
 upstash qstash get --qstash-id <id>
-upstash qstash rotate-token --qstash-id <id>
+upstash qstash rotate-token --qstash-id <id> > upstash-credentials.json   # prints the new token
 upstash qstash set-plan --qstash-id <id> --plan <paid|qstash_fixed_1m|qstash_fixed_10m|qstash_fixed_100m>
 upstash qstash stats --qstash-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
 upstash qstash ipv4                              # CIDR blocks for allowlisting
@@ -187,14 +182,14 @@ upstash blob get <bucket> [--hide-credentials] [--write-env <path>]
 upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] [--write-env <path>]
 upstash blob delete <bucket> [--dry-run]         # empty buckets only
 upstash blob rb <bucket> --force                 # delete every object, then the bucket
-upstash blob credentials [<bucket>] [--token <token>]
+upstash blob credentials [<bucket>]
 ```
 
 `<bucket>` is a bucket name or id. Buckets are `private` by default. `blob get` returns the bucket token, which is a bearer secret for the whole bucket: pass `--hide-credentials` when you only need the metadata, or `--write-env .env.local` to put it where `@upstash/blob` reads it. `--write-env` writes the token to that file as `UPSTASH_BLOB_TOKEN` (file created if missing, other lines kept, mode 600) and prints the bucket without its tokens. It is not the global `--env-path`, which reads credentials.
 
 Each `--cors` origin is `http(s)://host[:port]` with no path or trailing slash (`https://*.example.com` works), passed as its own argument; anything else is rejected. Omit `--cors` to allow all origins.
 
-`blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); with `--token`, or with neither and `UPSTASH_BLOB_TOKEN` set, it needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
+`blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); without one, it uses `UPSTASH_BLOB_TOKEN` and needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
 
 The output carries `secretAccessKey` and `sessionToken`, so don't print it into the conversation. Load the keys into the shell in the same command that uses them, and read only `bucket` and `endpoint`. Capture the exports first and continue only if that step succeeded: `pipefail` catches a failing `blob credentials`, and `jq -e` with `select` rejects empty or incomplete output, so a failed mint never falls through to an upload with credentials left over in the shell:
 
@@ -223,12 +218,13 @@ upstash blob presign <bucket>/report.pdf [--expires-in <seconds>]   # download U
 
 `cp`, `mv` and `sync` need `blob://` to tell bucket paths from local ones; `ls`, `rm` and `presign` take `<bucket>/<key>` without it. Shared flags: `-r/--recursive`, `--exclude` / `--include` (the last match wins), `-n/--dryrun`, `-q/--quiet`, `--concurrency <1-16>`, and for written objects `--content-type`, `--cache-control` and `--metadata key=value`. `sync -d` deletes destination files that are not in the source. Local symlinks are followed unless `--no-follow-symlinks` is given. Progress goes to stderr and a JSON summary to stdout; a failed file does not stop the transfer but makes the command exit with an error.
 
-With a bucket token (`--token`, or `UPSTASH_BLOB_TOKEN`) these commands need no login, but only reach that token's bucket, addressed by id: `upstash blob cp ./assets blob://<bucket-id>/assets -r --token YOUR_BLOB_TOKEN`.
+With `UPSTASH_BLOB_TOKEN` in the environment, these commands need no login, but only reach that token's bucket, addressed by id: `upstash blob cp ./assets blob://<bucket-id>/assets -r`.
 
 ## Conventions
 
 - Pipe any output to `jq` for field extraction, e.g. `upstash redis list | jq '.[].database_id'`.
 - Use `--dry-run` first on any `delete` or `remove-member`.
-- Use `--hide-credentials` on `redis get` and `blob get` unless you are writing the secret to an env file; never print a token to read it.
+- Use `--hide-credentials` on `redis get` and `blob get` unless you are writing the secret to an env file; never print a token to read it. `reset-password` and `rotate-token` have no such flag and print the new credentials, so write their output to a file, don't read it back, and tell the user where it is so they can move the values into their env.
+- `qstash list` and `get`, `vector get`, `search get` and the `create` commands also print tokens. Pipe them through `jq` to the fields you need, or write them to a file; don't print them whole.
 - Run destructive commands (`redis delete`, `team delete`, `blob rb --force`, `reset-password`) only on resources the user named, after confirming the id with them.
 - The CLI sends three `Upstash-Telemetry-*` headers (CLI version, runtime, platform). `upstash telemetry disable` or `UPSTASH_DISABLE_TELEMETRY=1` turns them off; `upstash telemetry status` shows the setting.
