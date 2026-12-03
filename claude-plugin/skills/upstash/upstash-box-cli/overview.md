@@ -78,7 +78,8 @@ box create --no-repl --attach-headers-file headers.json
 (`{"api.stripe.com": {"Authorization": "Bearer ..."}}`), and those headers are
 injected into matching outbound requests from the box. There is an
 `--attach-header host:Name=value` form too, but the value lands in `ps` and in
-shell history, so prefer the file for anything secret.
+shell history, so prefer the file for anything secret. The user writes the file;
+pass its path, and don't read or print it.
 
 A skill id has three parts, `owner/repo/skill-name`. A malformed one is only
 warned about server-side, so the box comes up with the skill silently absent.
