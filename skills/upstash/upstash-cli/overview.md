@@ -42,12 +42,7 @@ Recommended: run `upstash login` once per machine. Prompts for email and a Devel
 upstash login
 ```
 
-Alternatives — env vars (also auto-loaded from a `.env` in cwd), or `--email` / `--api-key` inline, or `--env-path <path>` to point at a specific `.env`:
-
-```bash
-export UPSTASH_EMAIL=you@example.com
-export UPSTASH_API_KEY=your_api_key
-```
+Without a login, the CLI reads `UPSTASH_EMAIL` and `UPSTASH_API_KEY` from the environment or from a `.env` in cwd. The user sets those themselves; point at another file with `--env-path <path>`.
 
 Precedence: flags > env vars > `.env` > saved config. Prefer a **read-only** API key for agents when possible — mutations fail at the API, the same way they would in the console.
 
@@ -99,11 +94,11 @@ upstash redis backup {enable,disable}-daily --db-id <id>
 ### Redis exec (REST, not the Developer API key)
 
 ```bash
-upstash redis exec --db-url <url> --db-token <token> SET key value
-upstash redis exec --db-url <url> --db-token <token> --json '["SET","key","value"]'
+upstash redis exec SET key value
+upstash redis exec --json '["SET","key","value"]'
 ```
 
-`--db-url` / `--db-token` fall back to `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, so set those (below) rather than passing the token on the command line.
+`redis exec` reads `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`; set them as shown below.
 
 ### Redis credentials
 
@@ -187,14 +182,14 @@ upstash blob get <bucket> [--hide-credentials] [--write-env <path>]
 upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] [--write-env <path>]
 upstash blob delete <bucket> [--dry-run]         # empty buckets only
 upstash blob rb <bucket> --force                 # delete every object, then the bucket
-upstash blob credentials [<bucket>] [--token <token>]
+upstash blob credentials [<bucket>]
 ```
 
 `<bucket>` is a bucket name or id. Buckets are `private` by default. `blob get` returns the bucket token, which is a bearer secret for the whole bucket: pass `--hide-credentials` when you only need the metadata, or `--write-env .env.local` to put it where `@upstash/blob` reads it. `--write-env` writes the token to that file as `UPSTASH_BLOB_TOKEN` (file created if missing, other lines kept, mode 600) and prints the bucket without its tokens. It is not the global `--env-path`, which reads credentials.
 
 Each `--cors` origin is `http(s)://host[:port]` with no path or trailing slash (`https://*.example.com` works), passed as its own argument; anything else is rejected. Omit `--cors` to allow all origins.
 
-`blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); with `--token`, or with neither and `UPSTASH_BLOB_TOKEN` set, it needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
+`blob credentials` exchanges a bucket token for temporary, bucket-scoped S3 credentials to use with the AWS CLI, rclone, or any S3 SDK. With a bucket it reads the token through the Developer API (and waits for a bucket that was just created to finish provisioning); without one, it uses `UPSTASH_BLOB_TOKEN` and needs no account auth at all. `expiresAt` is the expiry as a **unix timestamp in seconds** (multiply by 1000 before comparing with `Date.now()`) — re-mint before it passes rather than caching.
 
 The output carries `secretAccessKey` and `sessionToken`, so don't print it into the conversation. Load the keys into the shell in the same command that uses them, and read only `bucket` and `endpoint`. Capture the exports first and continue only if that step succeeded: `pipefail` catches a failing `blob credentials`, and `jq -e` with `select` rejects empty or incomplete output, so a failed mint never falls through to an upload with credentials left over in the shell:
 
@@ -223,7 +218,7 @@ upstash blob presign <bucket>/report.pdf [--expires-in <seconds>]   # download U
 
 `cp`, `mv` and `sync` need `blob://` to tell bucket paths from local ones; `ls`, `rm` and `presign` take `<bucket>/<key>` without it. Shared flags: `-r/--recursive`, `--exclude` / `--include` (the last match wins), `-n/--dryrun`, `-q/--quiet`, `--concurrency <1-16>`, and for written objects `--content-type`, `--cache-control` and `--metadata key=value`. `sync -d` deletes destination files that are not in the source. Local symlinks are followed unless `--no-follow-symlinks` is given. Progress goes to stderr and a JSON summary to stdout; a failed file does not stop the transfer but makes the command exit with an error.
 
-With a bucket token (`--token`, or `UPSTASH_BLOB_TOKEN`) these commands need no login, but only reach that token's bucket, addressed by id: `upstash blob cp ./assets blob://<bucket-id>/assets -r --token YOUR_BLOB_TOKEN`.
+With `UPSTASH_BLOB_TOKEN` in the environment, these commands need no login, but only reach that token's bucket, addressed by id: `upstash blob cp ./assets blob://<bucket-id>/assets -r`.
 
 ## Conventions
 
