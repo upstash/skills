@@ -74,9 +74,11 @@ grant.
 4. **Preview URL.** `box_preview` `create` with the `port`. The app must
    listen on `0.0.0.0`; a server bound to `127.0.0.1` answers curl inside the
    box and still gives 502 through the preview. The URL has the shape
-   `https://<box-id>-<port>.preview.box.upstash.com`. Add `basic_auth` or
-   `bearer_token` when the page should not be open to anyone with the link;
-   the credential is returned once. Say in the reply how long the URL lives:
+   `https://<box-id>-<port>.preview.box.upstash.com` and is open to anyone
+   with the link. If the page shows private data, ask the user first: publish
+   it as is, or have them protect it by running
+   `box public-url <port> --basic-auth --box <box-id>` in their own terminal.
+   Say in the reply how long the URL lives:
    an ephemeral box takes it down at `expires_at`.
 5. **Screenshots.** `box_browser` `goto` the page on `http://localhost:<port>`,
    then `screenshot`. With no `path` the PNG comes back as an image you can

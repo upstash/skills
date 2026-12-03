@@ -705,6 +705,7 @@ Expose box ports as public URLs with optional auth.
 public_url = box.get_public_url(3000)
 # public_url: PublicURL(url="https://{id}-3000.preview.box.upstash.com", port)
 
+# The auth variants return the credential once: pass it to whoever needs it, never log it.
 authed = box.get_public_url(3000, bearer_token=True)
 # authed: PublicURL(url, port, token)
 

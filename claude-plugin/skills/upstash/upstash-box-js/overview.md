@@ -663,6 +663,7 @@ Expose box ports as public URLs with optional auth.
 const publicURL = await box.getPublicURL(3000)
 // publicURL: { url: "https://{id}-3000.preview.box.upstash.com", port }
 
+// The auth variants return the credential once: pass it to whoever needs it, never log it.
 const authed = await box.getPublicURL(3000, { bearerToken: true })
 // authed: { url, port, token }
 
