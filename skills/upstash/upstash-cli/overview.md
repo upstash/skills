@@ -70,7 +70,7 @@ upstash redis create --name <name> --region <region> [--read-regions <r1> <r2>]
 upstash redis create-branch --db-id <id> --name <branch-name>
 upstash redis delete --db-id <id> [--dry-run]
 upstash redis rename --db-id <id> --name <new-name>
-upstash redis reset-password --db-id <id>
+upstash redis reset-password --db-id <id> > upstash-credentials.json   # prints the new password
 upstash redis stats --db-id <id>
 
 upstash redis enable-tls --db-id <id>
@@ -138,7 +138,7 @@ upstash vector get --index-id <id>
 upstash vector create --name <name> --region <region> --similarity-function <fn> --dimension-count <n> [--type payg] [--index-type <type>] [--embedding-model <m>] [--sparse-embedding-model <m>]
 upstash vector delete --index-id <id> [--dry-run]
 upstash vector rename --index-id <id> --name <new-name>
-upstash vector reset-password --index-id <id>
+upstash vector reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
 upstash vector set-plan --index-id <id> --plan <free|payg|fixed>
 upstash vector transfer --index-id <id> --target-account <id>
 upstash vector stats                             # aggregate across all indexes
@@ -155,7 +155,7 @@ upstash search get --index-id <id>
 upstash search create --name <name> --region <region> --type <free|payg|fixed>
 upstash search delete --index-id <id> [--dry-run]
 upstash search rename --index-id <id> --name <new-name>
-upstash search reset-password --index-id <id>
+upstash search reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
 upstash search transfer --index-id <id> --target-account <id>
 upstash search stats
 upstash search index-stats --index-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
@@ -168,7 +168,7 @@ Regions: `eu-west-1`, `us-central1`.
 ```bash
 upstash qstash list                              # run first; maps region → id
 upstash qstash get --qstash-id <id>
-upstash qstash rotate-token --qstash-id <id>
+upstash qstash rotate-token --qstash-id <id> > upstash-credentials.json   # prints the new token
 upstash qstash set-plan --qstash-id <id> --plan <paid|qstash_fixed_1m|qstash_fixed_10m|qstash_fixed_100m>
 upstash qstash stats --qstash-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
 upstash qstash ipv4                              # CIDR blocks for allowlisting
@@ -229,6 +229,7 @@ With a bucket token (`--token`, or `UPSTASH_BLOB_TOKEN`) these commands need no 
 
 - Pipe any output to `jq` for field extraction, e.g. `upstash redis list | jq '.[].database_id'`.
 - Use `--dry-run` first on any `delete` or `remove-member`.
-- Use `--hide-credentials` on `redis get` and `blob get` unless you are writing the secret to an env file; never print a token to read it.
+- Use `--hide-credentials` on `redis get` and `blob get` unless you are writing the secret to an env file; never print a token to read it. `reset-password` and `rotate-token` have no such flag and print the new credentials, so write their output to a file, don't read it back, and tell the user where it is so they can move the values into their env.
+- `qstash list` and `get`, `vector get`, `search get` and the `create` commands also print tokens. Pipe them through `jq` to the fields you need, or write them to a file; don't print them whole.
 - Run destructive commands (`redis delete`, `team delete`, `blob rb --force`, `reset-password`) only on resources the user named, after confirming the id with them.
 - The CLI sends three `Upstash-Telemetry-*` headers (CLI version, runtime, platform). `upstash telemetry disable` or `UPSTASH_DISABLE_TELEMETRY=1` turns them off; `upstash telemetry status` shows the setting.
