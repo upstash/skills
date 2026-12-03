@@ -47,7 +47,7 @@ box = Box.create(
         # api_key options:
         #   omit                   → key saved in the Upstash Console, if any
         #   BoxApiKey.STORED_KEY   → same, but create fails if no key is saved
-        #   "sk-..."               → direct API key string
+        #   os.environ["MODEL_API_KEY"] → a key read from the environment
         # Agent runs fail until the box or the account has a key.
         "api_key": BoxApiKey.STORED_KEY,
     },
@@ -64,7 +64,7 @@ box = Box.create(
 
 # Reconnect, list, delete, pause/resume
 # Box.get / Box.get_by_name take api_key, base_url, git_token, timeout, debug
-same = Box.get(box.id, git_token="ghp_...")  # git_token, not git={...}, when reconnecting
+same = Box.get(box.id, git_token=os.environ["GITHUB_TOKEN"])  # git_token, not git={...}, when reconnecting
 by_name = Box.get_by_name("my-box")
 all_boxes = Box.list()
 beta = Box.list(label="beta")  # filter by label
@@ -658,7 +658,7 @@ ebox = EphemeralBox.create(
     runtime="python",
     size="small",
     ttl=3600,  # seconds, max 259200 (3 days), default 259200
-    env={"API_KEY": "..."},
+    env={"API_KEY": os.environ["API_KEY"]},
     labels=["scratch"],  # settable at create time; filter via Box.list(label=...)
     network_policy={"mode": "deny-all"},
     attach_headers={"api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"}},
@@ -753,7 +753,7 @@ box = Box.create(
     # Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
     attach_headers={
         "api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"},
-        "*.example.com": {"X-Custom-Token": "secret123"},
+        "*.example.com": {"X-Custom-Token": os.environ["EXAMPLE_TOKEN"]},
     },
 )
 

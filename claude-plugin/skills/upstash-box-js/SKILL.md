@@ -57,7 +57,7 @@ const box = await Box.create({
     // apiKey options:
     //   omit                 → key saved in the Upstash Console, if any
     //   BoxApiKey.StoredKey  → same, but create fails if no key is saved
-    //   "sk-..."             → direct API key string
+    //   process.env.MODEL_API_KEY → a key read from the environment
     // Agent runs fail until the box or the account has a key.
     apiKey: BoxApiKey.StoredKey,
   },
@@ -635,7 +635,7 @@ const ebox = await EphemeralBox.create({
   runtime: "python",
   size: "small",
   ttl: 3600,  // seconds, max 259200 (3 days), default 259200
-  env: { API_KEY: "..." },
+  env: { API_KEY: process.env.API_KEY! },
   labels: ["scratch"], // settable at create time; filter via Box.list({ label })
   networkPolicy: { mode: "deny-all" },
   attachHeaders: { "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` } },
@@ -730,7 +730,7 @@ const box = await Box.create({
   // Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
   attachHeaders: {
     "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
-    "*.example.com": { "X-Custom-Token": "secret123" },
+    "*.example.com": { "X-Custom-Token": `${process.env.EXAMPLE_TOKEN}` },
   },
 })
 
