@@ -109,10 +109,12 @@ Clean up when the work is done. Boxes cost money while they exist:
 ```bash
 box pause                   # keeps the workspace, resumes on the next command
 box resume                  # rarely needed; any command resumes a paused box
-box delete --yes            # irreversible; --yes is required without a terminal
+box delete --yes            # removes the box and its workspace; --yes is needed without a terminal
 ```
 
-Delete only boxes you created for the task; ask the user before deleting any other box.
+Label the task's boxes at creation (`box create --no-repl --label task-<name>`)
+and remove only boxes that `box list --label task-<name>` returns; ask the user
+about any other box.
 
 Never run `box create` or `box connect` without `--no-repl`: they open an
 interactive REPL and will hang. `box from-snapshot` takes `--no-repl` too.
@@ -505,7 +507,7 @@ this one:
 box env set KEY VAL                    # applies to boxes created after this
 box env list
 box env delete KEY
-box env set-all A=1 B=2                # replaces every var, does not merge
+box env set-all A=1 B=2                # replaces every var for future boxes; only when the user asks
 ```
 
 Labels belong to one box and take its id as the first argument. They do not read
