@@ -795,6 +795,8 @@ password; the agent does not enter the key:
 ssh <box-id>@us-east-1.box.upstash.com
 ```
 
+A person can open the same shell in the browser: the **Terminal** tab on the box's page in the Upstash Console.
+
 ## Async client
 
 The async client mirrors the sync API exactly — `await` the calls and use `async for` to stream.
