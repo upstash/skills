@@ -673,7 +673,7 @@ Expose box ports as public URLs with optional auth.
 const publicURL = await box.getPublicURL(3000)
 // publicURL: { url: "https://{id}-3000.preview.box.upstash.com", port }
 
-// The auth variants return the credential once: pass it to whoever needs it, never log it.
+// The auth variants return the credential once (see below).
 const authed = await box.getPublicURL(3000, { bearerToken: true })
 // authed: { url, port, token }
 
@@ -685,6 +685,12 @@ const { publicURLs } = await box.listPublicURLs()
 // auth is on; token, username and password are returned only once, by getPublicURL().
 await box.deletePublicURL(3000)
 ```
+
+The auth variants are for application code that hands the credential straight to its
+recipient, for example in a response to the signed-in user who asked for the link. When
+you, the agent, need a protected URL, don't call them and read the result: ask the user to
+run `box public-url <port> --bearer-token --box <box-id>` (or `--basic-auth`) in their own
+terminal, so the credential never enters the conversation.
 
 A request to a public URL resumes a paused box and is held until the port is listening.
 Set an `initCommand` that starts the app, so it comes back up on that resume.

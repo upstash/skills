@@ -706,7 +706,7 @@ Expose box ports as public URLs with optional auth.
 public_url = box.get_public_url(3000)
 # public_url: PublicURL(url="https://{id}-3000.preview.box.upstash.com", port)
 
-# The auth variants return the credential once: pass it to whoever needs it, never log it.
+# The auth variants return the credential once (see below).
 authed = box.get_public_url(3000, bearer_token=True)
 # authed: PublicURL(url, port, token)
 
@@ -718,6 +718,12 @@ result = box.list_public_urls()  # {"public_urls": [PublicURLListItem, ...]}
 # say which auth is on; token, username and password are returned only once, by get_public_url().
 box.delete_public_url(3000)
 ```
+
+The auth variants are for application code that hands the credential straight to its
+recipient, for example in a response to the signed-in user who asked for the link. When
+you, the agent, need a protected URL, don't call them and read the result: ask the user to
+run `box public-url <port> --bearer-token --box <box-id>` (or `--basic-auth`) in their own
+terminal, so the credential never enters the conversation.
 
 A request to a public URL resumes a paused box and is held until the port is listening.
 Set an `init_command` that starts the app, so it comes back up on that resume.

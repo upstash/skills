@@ -286,7 +286,7 @@ await receiver.verify({
 
 #### Step 3: Verify Setup
 
-Check that the variables for your mode are set where the app runs, in its `.env` file or the hosting provider's dashboard:
+Ask the user to confirm that the variables for your mode are set where the app runs (the env file or the hosting provider's dashboard). Check names only, for example with `grep -o '^[A-Z0-9_]*QSTASH_[A-Z_]*' .env`; never print or read the values:
 
 - **Single-region:** `QSTASH_TOKEN` (required), `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. `QSTASH_URL` is optional.
 - **Multi-region:** `QSTASH_REGION` set to `US_EAST_1` or `EU_CENTRAL_1`, the primary region's `<REGION>_QSTASH_URL` and `<REGION>_QSTASH_TOKEN`, and both regions' `<REGION>_QSTASH_CURRENT_SIGNING_KEY` and `<REGION>_QSTASH_NEXT_SIGNING_KEY`.

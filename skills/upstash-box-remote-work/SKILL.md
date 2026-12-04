@@ -94,12 +94,15 @@ grant.
    look at; with a `path` it is written inside the box and only `{saved,
    bytes}` returns. Look while you work, save the ones that count, and pass
    `full_page: true` for long pages.
-6. **Publish screenshots.** GitHub's attachment endpoint rejects the box's
-   token, so images go through Blob. They must be public to render in the PR,
-   so they go in one bucket named `pr-screenshots` that holds PR screenshots
-   and nothing else (`blob_bucket` `list`, and `create` it with
-   `visibility: public` if it is missing). A screenshot that shows private
-   data stays out of the PR: ask the user, or describe the page in text.
+6. **Publish screenshots.** Only for a pull request on a public repository,
+   whose code and pages are already public. For a private repository, or a
+   screenshot that shows private data, don't upload it: describe the page in
+   the PR, or ask the user whether to share it. GitHub's attachment endpoint
+   rejects the box's token, and a signed URL expires before anyone reads the
+   PR, so images that go in the PR live in one public bucket named
+   `pr-screenshots` that holds PR screenshots and nothing else
+   (`blob_bucket` `list`, and `create` it with `visibility: public` if it is
+   missing; keep every other bucket private).
    `blob_upload_url` with `bucket_id`
    and
    `files: [{path: "<repo>/<branch>/after.png", content_type: "image/png", size: <bytes>}]`,

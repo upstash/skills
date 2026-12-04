@@ -115,7 +115,7 @@ const response = await context.call("sync user", {
 
 ### Pitfalls
 
-- Localhost requests fail unless tunneled.
+- QStash makes `context.call` requests from its own servers, so a localhost URL only works against the local dev server.
 
 ---
 
