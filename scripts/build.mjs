@@ -94,7 +94,9 @@ const claudeManifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plu
 rmSync(PLUGIN_DIR, { recursive: true, force: true });
 mkdirSync(join(PLUGIN_DIR, ".claude-plugin"), { recursive: true });
 writeFileSync(join(PLUGIN_DIR, ".claude-plugin", "plugin.json"), JSON.stringify(claudeManifest, null, 2) + "\n");
-cpSync(SKILLS_DIR, join(PLUGIN_DIR, "skills"), { recursive: true });
+// The combined upstash skill repeats every other skill, which doubles the plugin's size.
+// Claude loads the separate skills, so the plugin ships those and leaves the combined one out.
+cpSync(SKILLS_DIR, join(PLUGIN_DIR, "skills"), { recursive: true, filter: (src) => src !== OUTPUT_DIR });
 const icon = join(PLUGIN_DIR, claudeManifest.icon);
 mkdirSync(dirname(icon), { recursive: true });
 cpSync(join(ROOT, claudeManifest.icon), icon);
@@ -109,8 +111,10 @@ writeFileSync(
     "Sources: https://github.com/upstash/skills\n",
 );
 
+const IMAGES = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"]);
 const ALLOWED = new Set([".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"]);
 const refused = [];
+let textBytes = 0;
 const walk = (dir) => {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
@@ -121,6 +125,7 @@ const walk = (dir) => {
     else if (/^(claude|claude\.local|agents)\.md$/i.test(basename(path))) refused.push(`${rel} (reserved name)`);
     else if (!ALLOWED.has(extname(path).toLowerCase()) && rel !== "LICENSE" && path !== icon) refused.push(`${rel} (file type)`);
     else if (readFileSync(path).subarray(0, 2).toString() === "#!") refused.push(`${rel} (starts with #!)`);
+    if (stat.isFile() && !IMAGES.has(extname(path).toLowerCase())) textBytes += stat.size;
   }
 };
 walk(PLUGIN_DIR);
@@ -131,4 +136,13 @@ if (refused.length) {
   process.exit(1);
 }
 
-console.log("Built claude-plugin/ for the Claude plugin directory.");
+// From an unverified organization the directory also refuses a plugin whose files other than
+// images hold more than 500 KiB together. SVG files count toward the limit.
+const MAX_TEXT_KIB = 500;
+const textKiB = textBytes / 1024;
+if (textKiB > MAX_TEXT_KIB) {
+  console.error(`\n >> Error: claude-plugin/ holds ${textKiB.toFixed(0)} KiB of text. The Claude plugin directory accepts at most ${MAX_TEXT_KIB} KiB from an unverified organization. Shorten the skills.\n`);
+  process.exit(1);
+}
+
+console.log(`Built claude-plugin/ for the Claude plugin directory (${textKiB.toFixed(0)} of ${MAX_TEXT_KIB} KiB of text).`);
