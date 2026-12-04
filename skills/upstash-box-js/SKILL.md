@@ -80,7 +80,7 @@ const all = await Box.list()
 const beta = await Box.list({ label: "beta" }) // filter by label
 await box.pause()   // throws on keep-alive boxes — they are never idle-paused
 await box.resume()
-await box.delete()  // removes the box and its workspace; snapshot first if you need the state
+await box.delete()  // removes the box and its workspace
 const { status } = await box.getStatus()
 
 box.id; box.size; box.keepAlive; box.cwd; box.networkPolicy

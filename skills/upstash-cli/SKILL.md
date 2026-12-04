@@ -190,7 +190,7 @@ upstash blob ls                                  # buckets; `blob list` is the s
 upstash blob get <bucket> [--hide-credentials] [--write-env <path>]
 upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] [--write-env <path>]
 upstash blob delete <bucket> [--dry-run]         # empty buckets only
-upstash blob rb <bucket> --force                 # delete every object, then the bucket
+upstash blob rb <bucket> --force                 # also removes a bucket that still holds objects
 upstash blob credentials [<bucket>]
 ```
 
@@ -235,5 +235,5 @@ With `UPSTASH_BLOB_TOKEN` in the environment, these commands need no login, but 
 - Use `--dry-run` first on any `delete` or `remove-member`.
 - Use `--hide-credentials` on `redis get` and `blob get` unless you are writing the secret to an env file; never print a token to read it. `reset-password` and `rotate-token` have no such flag and print the new credentials, so write their output to a file, don't read it back, and tell the user where it is so they can move the values into their env.
 - `qstash list` and `get`, `vector get`, `search get` and the `create` commands also print tokens. Pipe them through `jq` to the fields you need, or write them to a file; don't print them whole.
-- Run destructive commands (`redis delete`, `team delete`, `blob rb --force`, `reset-password`) only on resources the user named, after confirming the id with them.
+- Run `redis delete`, `team delete`, `blob rb --force` and `reset-password` only on resources the user named, after confirming the id with them.
 - The CLI sends three `Upstash-Telemetry-*` headers (CLI version, runtime, platform). `upstash telemetry disable` or `UPSTASH_DISABLE_TELEMETRY=1` turns them off; `upstash telemetry status` shows the setting.

@@ -369,7 +369,7 @@ box browser screenshot -o page.png
 box browser goto http://localhost:3000/login
 box browser act "click the login button"
 box browser close
-box browser cdp-url                     # drive it with Playwright instead
+CDP_URL=$(box browser cdp-url) node drive.js   # the URL carries a token: pass it, never print it
 box browser observe "what can I click here?"
 box browser live-url                    # a URL for a human to watch the tab
 ```

@@ -70,7 +70,7 @@ all_boxes = Box.list()
 beta = Box.list(label="beta")  # filter by label
 box.pause()  # raises on keep-alive boxes — they are never idle-paused
 box.resume()
-box.delete()  # removes the box and its workspace; snapshot first if you need the state
+box.delete()  # removes the box and its workspace
 status = box.get_status()["status"]
 
 box.id, box.size, box.keep_alive, box.cwd, box.network_policy
