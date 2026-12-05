@@ -670,7 +670,7 @@ ebox = EphemeralBox.create(
     env={"API_KEY": os.environ["API_KEY"]},
     labels=["scratch"],  # settable at create time; filter via Box.list(label=...)
     network_policy={"mode": "deny-all"},
-    attach_headers={"api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"}},
+    attach_headers={"api.github.com": {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}},
 )
 
 ebox.network_policy
@@ -767,7 +767,7 @@ box = Box.create(
     },
     # Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
     attach_headers={
-        "api.stripe.com": {"Authorization": f"Bearer {os.environ['STRIPE_SECRET_KEY']}"},
+        "api.github.com": {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"},
         "*.example.com": {"X-Custom-Token": os.environ["EXAMPLE_TOKEN"]},
     },
 )

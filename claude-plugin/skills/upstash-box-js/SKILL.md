@@ -638,7 +638,7 @@ const ebox = await EphemeralBox.create({
   env: { API_KEY: process.env.API_KEY! },
   labels: ["scratch"], // settable at create time; filter via Box.list({ label })
   networkPolicy: { mode: "deny-all" },
-  attachHeaders: { "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` } },
+  attachHeaders: { "api.github.com": { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } },
 })
 
 ebox.networkPolicy
@@ -735,7 +735,7 @@ const box = await Box.create({
 
   // Inject secret headers into matching outbound HTTPS requests (write-only, never read back)
   attachHeaders: {
-    "api.stripe.com": { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
+    "api.github.com": { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` },
     "*.example.com": { "X-Custom-Token": `${process.env.EXAMPLE_TOKEN}` },
   },
 })
