@@ -99,13 +99,10 @@ If you cannot use the automatic flow (non-Node runtime, CI without internet, cus
 npx @upstash/qstash-cli dev
 ```
 
-Then construct the client with the printed dev credentials explicitly and **leave `devMode` unset/false**:
+The CLI prints a dev `QSTASH_URL`, `QSTASH_TOKEN` and signing keys. Ask the user to put them in the app's env file; don't copy them from the CLI output or paste them into code yourself. Then read them from the environment and **leave `devMode` unset/false**:
 
 ```typescript
-const client = new Client({
-  baseUrl: "http://127.0.0.1:8080",
-  token: "eyJVc2VySUQiOiJkZWZhdWx0VXNlciIsIlBhc3N3b3JkIjoiZGVmYXVsdFBhc3N3b3JkIn0=",
-});
+const client = Client.fromEnv(); // QSTASH_URL and QSTASH_TOKEN from the env file
 ```
 
 See the [Local Development docs](https://upstash.com/docs/qstash/howto/local-development) for the full list of test users and CLI options.

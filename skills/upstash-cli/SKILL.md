@@ -170,8 +170,8 @@ Regions: `eu-west-1`, `us-central1`.
 ## QStash
 
 ```bash
-upstash qstash list                              # run first; maps region → id
-upstash qstash get --qstash-id <id>
+upstash qstash list | jq '.[] | {id, region}'    # run first; maps region → id, without the tokens
+upstash qstash get --qstash-id <id> | jq 'del(.token, .password)'
 upstash qstash rotate-token --qstash-id <id> > upstash-credentials.json   # prints the new token
 upstash qstash set-plan --qstash-id <id> --plan <paid|qstash_fixed_1m|qstash_fixed_10m|qstash_fixed_100m>
 upstash qstash stats --qstash-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]

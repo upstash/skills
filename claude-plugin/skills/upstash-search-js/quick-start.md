@@ -9,11 +9,11 @@ This Skill gives agents a fast, end‑to‑end workflow for creating a Search da
 2. Provide a name (e.g., `product-search`) and region.
 3. Select a plan.
 
-Agents should store:
+The client reads two environment variables:
 - `UPSTASH_SEARCH_REST_URL`
 - `UPSTASH_SEARCH_REST_TOKEN`
 
-These values are required when constructing a Search client.
+Ask the user to copy both from the database page into the app's env file. Don't paste the token into the conversation, a command or code yourself; refer to it only as `process.env.UPSTASH_SEARCH_REST_TOKEN`.
 
 ---
 
@@ -40,8 +40,9 @@ await index.upsert([
 ]);
 ```
 ```python
+import os
 from upstash_search import Search
-client = Search(url=URL, token=TOKEN)
+client = Search(url=os.environ["UPSTASH_SEARCH_REST_URL"], token=os.environ["UPSTASH_SEARCH_REST_TOKEN"])
 index = client.index("movies")
 index.upsert(documents=[{
   "id": "movie-0",

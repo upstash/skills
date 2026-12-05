@@ -105,12 +105,21 @@ The frontend sends input back to the workflow using `client.notify()`.
 ```ts
 // app/api/notify/route.ts
 export async function POST(req: NextRequest) {
+  // Only a signed-in user may answer, and only for their own run.
+  const session = await auth(); // your app's auth
+  if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
   const { eventId, eventData } = await req.json();
+  if (!(await canAnswer(session.userId, eventId))) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
 
   await workflowClient.notify({ eventId, eventData }); // resumes workflow
   return NextResponse.json({ success: true });
 }
 ```
+
+The route resumes a workflow with whatever body it receives, so it must check who is calling. `canAnswer` stands for your own lookup, for example that the `eventId` belongs to a run this user started. Treat `eventData` as user input in the workflow: validate it before acting on it.
 
 Common mistakes:
 

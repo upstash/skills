@@ -50,7 +50,7 @@ and resumes on the next command, which is what almost all work wants:
 
 ```bash
 box create --no-repl --browser             # provision a headless Chromium
-box create --no-repl --env KEY=VAL         # env for this box (repeatable)
+box create --no-repl --env NODE_ENV=test  # env for this box (repeatable); no secrets
 box create --no-repl --size medium         # small (default), medium, large
 ```
 
@@ -84,11 +84,10 @@ box create --no-repl --attach-headers-file headers.json
 ```
 
 `--attach-headers-file` holds a JSON object keyed by host pattern
-(`{"api.stripe.com": {"Authorization": "Bearer ..."}}`), and those headers are
-injected into matching outbound requests from the box. There is an
-`--attach-header host:Name=value` form too, but the value lands in `ps` and in
-shell history, so prefer the file for anything secret. The user writes the file;
-pass its path, and don't read or print it.
+(`{"api.example.com": {"Authorization": "Bearer ..."}}`), and those headers are
+injected into matching outbound requests from the box. This file is the way to
+give a box a secret: the user writes it, you pass its path, and you don't read
+or print it.
 
 A skill id has three parts, `owner/repo/skill-name`. A malformed one is only
 warned about server-side, so the box comes up with the skill silently absent.
@@ -506,10 +505,10 @@ Account-level settings, which apply to boxes you create later rather than to
 this one:
 
 ```bash
-box env set KEY VAL                    # applies to boxes created after this
+box env set LOG_LEVEL debug            # applies to boxes created after this; no secrets
 box env list
 box env delete KEY
-box env set-all A=1 B=2                # replaces every var for future boxes; only when the user asks
+box env set-all LOG_LEVEL=debug NODE_ENV=test   # replaces every var for future boxes; only when the user asks
 ```
 
 Labels belong to one box and take its id as the first argument. They do not read
@@ -521,10 +520,10 @@ box labels list <box-id>
 box labels remove <box-id> staging
 ```
 
-Both `box env set` and `box create --env` take the value as an argument, so a
-secret passed either way is visible in `ps` and lands in shell history. Neither
-is a secrets mechanism; keep real credentials out of both and use a token the
-box fetches for itself.
+Both `box env set` and `box create --env` take the value as an argument, where
+it is visible in `ps` and lands in shell history, so use them only for
+non-secret settings. Never put a credential value in a box command: secrets for
+outbound APIs go in the `--attach-headers-file` the user writes.
 
 ## Flag reference
 

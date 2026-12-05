@@ -1,6 +1,6 @@
 # Local Development for Upstash Workflow
 
-This documentation explains how to run Upstash Workflow locally using the QStash development server and how to expose your local app using a public tunnel such as ngrok. It focuses on practical usage and TypeScript integration.
+This documentation explains how to run Upstash Workflow locally using the QStash development server. It focuses on practical usage and TypeScript integration.
 
 ## Overview
 
@@ -8,7 +8,6 @@ Upstash Workflow uses Upstash QStash under the hood. During development you can:
 
 - Use the **automatic dev server** by setting `QSTASH_DEV=true`. The SDK downloads the QStash CLI binary, spawns the server, and verifies signatures with its dev keys. No tokens or signing keys required.
 - Run a **local QStash development server** manually via the CLI and wire credentials yourself.
-- Optionally expose your local server using **ngrok** if you want to test with the production QStash.
 
 ---
 
@@ -131,48 +130,10 @@ console.log("Workflow run:", workflowRunId);
 
 ---
 
-## 4. Using ngrok (Optional)
-
-If your workflow must be reachable from the managed Upstash servers (not local), expose your local server publicly.
-
-### Install & authenticate
-
-```
-ngrok config add-authtoken <YOUR-AUTH-TOKEN>
-```
-
-### Start a tunnel
-
-```
-ngrok http 3000
-```
-
-ngrok outputs a public URL:
-
-```
-Forwarding  https://1234abcd.ngrok.io -> http://localhost:3000
-```
-
-Use this public URL instead of localhost:
-
-```ts
-const BASE_URL = "https://1234abcd.ngrok.io"; // Public tunnel
-
-await client.trigger({
-  url: `${BASE_URL}/api/workflow`,
-  retries: 3,
-});
-```
-
-**Pitfall:** Your ngrok port must match your dev server port, otherwise all workflow calls will fail.
-
----
-
 ## Summary
 
 - Start QStash locally using `qstash-cli dev`.
 - Copy generated environment variables into `.env`.
-- Use local URLs in TypeScript clients while developing.
-- Optionally expose your server with ngrok if you need remote access.
+- Use local URLs in TypeScript clients while developing. Develop against the local dev server rather than tunneling a local app to production QStash.
 
 This setup ensures fast workflow iteration without deploying your app.
