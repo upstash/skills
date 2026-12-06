@@ -62,9 +62,9 @@ See the [QStash Local Development skill](../../upstash-qstash-js/fundamentals/lo
 
 ## 1. Start the QStash Local Development Server
 
-Prefer the automatic flow above: it needs no credentials in the env file. If the user wants to manage the dev server themselves, ask them to run the CLI and copy the printed values into `.env`.
+Prefer the automatic flow above: it needs no credentials in the env file. If the user wants to manage the dev server themselves, ask them to run the CLI in their own terminal and copy the printed values into `.env`. Don't run it yourself: it prints a token and signing keys.
 
-Use the QStash CLI:
+The user runs:
 
 ```
 npx @upstash/qstash-cli dev
@@ -132,8 +132,8 @@ console.log("Workflow run:", workflowRunId);
 
 ## Summary
 
-- Start QStash locally using `qstash-cli dev`.
-- Copy generated environment variables into `.env`.
+- The user starts QStash locally with `qstash-cli dev` in their own terminal.
+- The user copies the generated environment variables into `.env`.
 - Use local URLs in TypeScript clients while developing. Develop against the local dev server rather than tunneling a local app to production QStash.
 
 This setup ensures fast workflow iteration without deploying your app.

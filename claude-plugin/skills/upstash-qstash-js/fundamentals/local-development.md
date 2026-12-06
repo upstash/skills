@@ -93,13 +93,13 @@ export async function register() {
 
 ## Manual dev server
 
-If you cannot use the automatic flow (non-Node runtime, CI without internet, custom binary), run the CLI yourself:
+If the automatic flow can't be used (non-Node runtime, CI without internet, custom binary), ask the user to start the CLI in their own terminal. Don't run it yourself: it prints a token and signing keys.
 
 ```bash
 npx @upstash/qstash-cli dev
 ```
 
-The CLI prints a dev `QSTASH_URL`, `QSTASH_TOKEN` and signing keys. Ask the user to put them in the app's env file; don't copy them from the CLI output or paste them into code yourself. Then read them from the environment and **leave `devMode` unset/false**:
+The CLI prints a dev `QSTASH_URL`, `QSTASH_TOKEN` and signing keys. The user puts them in the app's env file; never paste them into code. Then read them from the environment and **leave `devMode` unset/false**:
 
 ```typescript
 const client = Client.fromEnv(); // QSTASH_URL and QSTASH_TOKEN from the env file
