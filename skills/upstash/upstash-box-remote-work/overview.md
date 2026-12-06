@@ -94,12 +94,10 @@ grant.
    `pr-screenshots` that holds PR screenshots and nothing else
    (`blob_bucket` `list`, and `create` it with `visibility: public` if it is
    missing; keep every other bucket private).
-   `blob_upload_url` with `bucket_id`
-   and
-   `files: [{path: "<repo>/<branch>/after.png", content_type: "image/png", size: <bytes>}]`,
-   minted right before use (a URL lives at most 10 minutes). Then `box_exec`
-   the `curl_example` from the result, sending the returned headers verbatim
-   (they are part of the signature). Bytes go straight from the box to storage.
+   Upload each one from the box with `blob_upload_url` (`bucket_id`, and
+   `files: [{path: "<repo>/<branch>/after.png", content_type: "image/png", size: <bytes>}]`)
+   and its `curl_example` in `box_exec`. Bytes go straight from the box to
+   storage.
 7. **Pull request.** `box_git` `checkout` a branch, `commit`, `push` with the
    branch name, then `create_pr` with `base`, `title`, and a `body` that
    carries the preview URL and `![after](<public_url>)` for each screenshot.

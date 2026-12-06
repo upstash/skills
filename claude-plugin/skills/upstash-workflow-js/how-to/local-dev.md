@@ -62,28 +62,21 @@ See the [QStash Local Development skill](../../upstash-qstash-js/fundamentals/lo
 
 ## 1. Start the QStash Local Development Server
 
-Prefer the automatic flow above: it needs no credentials in the env file. If the user wants to manage the dev server themselves, ask them to run the CLI and copy the printed values into `.env`.
+Prefer the automatic flow above: it needs no credentials in the env file. To run the dev server yourself, start the CLI in the background with its output going to a log file, then copy its `QSTASH_*` lines into `.env`. The log holds the dev token and signing keys, so don't print or read it:
 
-Use the QStash CLI:
-
+```bash
+npx @upstash/qstash-cli dev > .qstash-dev.log 2>&1 &
+sleep 5
+grep -E '^QSTASH_[A-Z_]+=' .qstash-dev.log >> .env
 ```
-npx @upstash/qstash-cli dev
-```
 
-The CLI prints:
-
-- QSTASH_TOKEN
-- QSTASH_CURRENT_SIGNING_KEY
-- QSTASH_NEXT_SIGNING_KEY
-- Local server URL (default: `http://127.0.0.1:8080`)
-
-The user sets these values in `.env` so the workflow client uses the local environment. Don't copy them from the CLI output yourself.
+That adds `QSTASH_URL` (default `http://127.0.0.1:8080`), `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`, so the workflow client uses the local environment. Add `.qstash-dev.log` to `.gitignore`.
 
 ---
 
 ## 2. Set Local Environment Variables
 
-Use the environment values printed by the CLI:
+After the step above, `.env` has:
 
 ```
 QSTASH_URL="http://127.0.0.1:8080"
@@ -132,8 +125,8 @@ console.log("Workflow run:", workflowRunId);
 
 ## Summary
 
-- Start QStash locally using `qstash-cli dev`.
-- Copy generated environment variables into `.env`.
+- Start QStash locally with `qstash-cli dev`, output to a log file.
+- Copy the generated environment variables into `.env`.
 - Use local URLs in TypeScript clients while developing. Develop against the local dev server rather than tunneling a local app to production QStash.
 
 This setup ensures fast workflow iteration without deploying your app.
