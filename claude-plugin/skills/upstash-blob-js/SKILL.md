@@ -253,7 +253,7 @@ export function Dropzone() {
 }
 ```
 
-The route's `constraints` are the type and size limits, read from its `GET`. `useDropzone` takes every `useUpload` option, plus `maxFiles`, `multiple`, `validator`, `fullPage`, `autoUpload: false` with `startIdle()`, and `onChange(blobs)` to back a form field.
+The route's `constraints` are the type and size limits, read from its `GET`. `useDropzone` takes every `useUpload` option, plus `maxFiles`, `multiple`, `validator`, `fullPage`, `autoUpload: false` with `startIdle()`, and `onChange(blobs)` to back a form field. A route with an `input` schema needs `useDropzone({ input })`, where `input` may be a function of the file.
 
 ## Caching
 
