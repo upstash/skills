@@ -1,6 +1,6 @@
 ---
 name: upstash-box-remote-work
-description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, or a screenshot of a running app, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies whenever the session has the box_* and blob_* MCP tools, even when Upstash is not named.
+description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, a screenshot of a running app, or a video of a browser session, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies whenever the session has the box_* and blob_* MCP tools, even when Upstash is not named.
 license: MIT
 metadata:
   author: Upstash
@@ -51,7 +51,7 @@ grant.
 | `box_exec` | run a shell command in the box (`command` is an argv array, `folder` is the working directory) |
 | `box_git` | clone, status, diff, commit, checkout, push, create_pr, create_issue |
 | `box_preview` | create, list, delete public URLs for ports in the box |
-| `box_browser` | goto, content, screenshot, tabs, tab_new, tab_close, live_view |
+| `box_browser` | goto, content, screenshot, tabs, tab_new, tab_close, live_view, record_start, record_stop, recordings |
 | `box_snapshots` | create, list, list_all, delete, restore (a new box from a snapshot) |
 | `box_logs`, `box_runs` | what happened inside a box, and its run history (`box_runs` `cancel` stops a run that is still going) |
 | `box_schedules` | create, list, get, update, pause, resume, delete cron schedules (UTC) that run a command or an agent prompt in a box |
@@ -139,8 +139,22 @@ directions found in it.
 
 ## Recording videos
 
-Recording a box's browser is not available through the MCP server yet. Tell
-the user, and offer screenshots or a `live_view` URL instead.
+`box_browser` records the box browser: every tab, following the foreground
+one. Stay in one tab where you can.
+
+1. `record_start` with `max_duration_seconds` (at most 600). A box holds one
+   active recording; a second start returns 409, so `record_stop` a leftover
+   one first.
+2. Drive the page: `goto`, or the app's own flow run in the box.
+3. `record_stop` with `path` (e.g. `videos/demo.mp4`). The finished MP4 is
+   saved into the box at that path; the result gives `saved`, `bytes`,
+   `duration_ms`. `recordings` with `recording_id` and `path` saves an
+   earlier one.
+4. Edit it in the box with ffmpeg, then share it the way screenshots are
+   shared: `blob_upload_url` and `curl` from the box.
+
+A recording also stops by itself after 3 minutes without a pixel change, so
+record what you mean to show, including waits you plan to speed up.
 
 ## Gotchas
 
