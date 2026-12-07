@@ -50,8 +50,8 @@ grant.
 | `box_metrics`, `box_account` | CPU, memory, disk and token usage of one box; cost, billing and logs across every box |
 | `blob_bucket` | list, get, stats, create (defaults to `visibility: public`; pass `visibility` explicitly), delete (empty buckets only), reset_token |
 | `blob_object` | list (by `prefix`), delete (by `paths`) the objects in a bucket |
-| `blob_upload_url` | presigned PUT URLs for paths in a bucket, plus `public_url` on public buckets |
-| `blob_download_url` | presigned GET URLs (at most 10 minutes), the way to read a private bucket |
+| `blob_upload_url` | upload commands for paths in a bucket, plus `public_url` on public buckets |
+| `blob_download_url` | short-lived download links, the way to read a private bucket |
 
 ## The flow: one task, one box
 
@@ -88,9 +88,9 @@ grant.
 6. **Publish screenshots.** Only for a pull request on a public repository,
    whose code and pages are already public. For a private repository, or a
    screenshot that shows private data, don't upload it: describe the page in
-   the PR, or ask the user whether to share it. GitHub's attachment endpoint
-   rejects the box's token, and a signed URL expires before anyone reads the
-   PR, so images that go in the PR live in one public bucket named
+   the PR, or ask the user whether to share it. GitHub attachments don't work
+   from a box and download links expire, so images that go in the PR live in
+   one public bucket named
    `pr-screenshots` that holds PR screenshots and nothing else
    (`blob_bucket` `list`, and `create` it with `visibility: public` if it is
    missing; keep every other bucket private).
@@ -150,9 +150,9 @@ the user, and offer screenshots or a `live_view` URL instead.
   `npx -y pnpm@<version>` or `export npm_config_manage_package_manager_versions=false`
   (the preinstalled pnpm); `sudo npm i -g pnpm@<version>` also works, sudo is
   passwordless.
-- `blob_upload_url` headers are signed. A missing or changed `content-type`
-  or `cache-control` → 403 from storage (`SignatureDoesNotMatch`). An expired
-  URL → mint again.
+- Run `curl_example` as returned. Changing its `content-type` or
+  `cache-control` gets a 403 from storage; if it has expired, call
+  `blob_upload_url` again.
 - Bucket names are account-wide. Reuse the `pr-screenshots` bucket with
   per-repo prefixes rather than creating one per run, and clear old files with
   `blob_object` `list` and `delete`.
