@@ -220,7 +220,7 @@ For routes where the bytes must pass through your app, write an ordinary route c
 For a drop zone in React, use `@upstash/react-dropzone` rather than wiring drag events around `useUpload`. It has react-dropzone's prop getters, talks to the same upload route, and returns `uploads`: `useUpload` records plus an image `preview`, with refused files (wrong type, too large, empty, over `maxFiles`) as `status: "error"` entries. Its README is at `node_modules/@upstash/react-dropzone/README.md`.
 
 ```bash
-npm install @upstash/react-dropzone @upstash/blob
+npm install @upstash/react-dropzone
 ```
 
 ```ts
@@ -253,7 +253,7 @@ export function Dropzone() {
 }
 ```
 
-Don't pass `accept` or `maxSize` on the client: the route's `constraints` are the limits, read from its `GET`. It takes every `useUpload` option, plus `maxFiles`, `multiple`, `validator`, `fullPage`, `autoUpload: false` with `startIdle()`, and `onChange(blobs)` to back a form field.
+The route's `constraints` are the type and size limits, read from its `GET`. `useDropzone` takes every `useUpload` option, plus `maxFiles`, `multiple`, `validator`, `fullPage`, `autoUpload: false` with `startIdle()`, and `onChange(blobs)` to back a form field.
 
 ## Caching
 
