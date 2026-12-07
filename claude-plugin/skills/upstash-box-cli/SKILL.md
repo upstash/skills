@@ -332,7 +332,8 @@ box run "Review the diff" --effort low
 
 `--effort` takes the levels of the box's harness: `low`, `medium`, `high`, `max` for
 Claude Code; `none`, `minimal`, `low`, `medium`, `high`, `xhigh` for Codex; `low`,
-`medium`, `high` for OpenCode. Cursor and custom harnesses reject it. `box schedule
+`medium`, `high` for OpenCode; `low`, `medium`, `high`, `xhigh`, `max` for Gemini. Cursor
+and custom harnesses reject it. `box schedule
 agent` and `box schedule update` take the same flag.
 
 Text goes to stdout, tool calls to stderr. Prefer doing the work yourself with the

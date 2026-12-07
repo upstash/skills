@@ -206,6 +206,11 @@ snake_case). Keys inside nested dicts are sent verbatim.
     "thinking": {"type": "enabled", "budgetTokens": 8000},  # Anthropic-backed models
 }
 
+# Agent.GEMINI → GeminiAgentOptions
+{
+    "effort": "high",  # "low" | "medium" | "high" | "xhigh" | "max"
+}
+
 # Agent.CURSOR → free-form dict
 ```
 
@@ -215,10 +220,10 @@ Unlike the JS generic `AgentOptions<TProvider>`, Python does not narrow
 ### Harness & model
 
 `harness` is required. Model enums: `ClaudeCode`, `OpenAICodex`, `OpenCodeModel`,
-`CursorModel`, `OpenRouterModel`, `VercelModel`, `NeonModel` — or any provider-prefixed string.
+`CursorModel`, `GeminiModel`, `OpenRouterModel`, `VercelModel`, `NeonModel` — or any provider-prefixed string.
 
 ```python
-from upstash_box import ClaudeCode, OpenAICodex, OpenCodeModel, CursorModel, OpenRouterModel, VercelModel, NeonModel
+from upstash_box import ClaudeCode, OpenAICodex, OpenCodeModel, CursorModel, GeminiModel, OpenRouterModel, VercelModel, NeonModel
 
 ClaudeCode.FABLE_5_2  # "anthropic/claude-fable-5-2"
 ClaudeCode.OPUS_5_5  # "anthropic/claude-opus-5-5" (also SONNET_5_5, HAIKU_5_5)
@@ -230,6 +235,7 @@ OpenAICodex.GPT_6_ASTRA  # "openai/gpt-6-astra"
 OpenAICodex.GPT_5_6  # "openai/gpt-5.6"
 OpenCodeModel.CLAUDE_OPUS_5  # "opencode/claude-opus-5"
 CursorModel.COMPOSER_2_5  # "cursor/composer-2.5"
+GeminiModel.GEMINI_4_NEON  # "google/gemini-4-neon" (Gemini harness, Google key)
 OpenRouterModel.CLAUDE_OPUS_5  # "openrouter/anthropic/claude-opus-5"
 VercelModel.GPT_5_5  # "vercel/openai/gpt-5.5"
 NeonModel.GPT_5_5  # "neon/gpt-5-5" (Neon AI Gateway)
@@ -243,6 +249,7 @@ from upstash_box import infer_default_provider
 
 infer_default_provider("openai/gpt-5.6")  # Agent.CODEX
 infer_default_provider("cursor/default")  # Agent.CURSOR
+infer_default_provider("google/gemini-4-neon")  # Agent.GEMINI
 infer_default_provider("neon/gpt-5-5")  # Agent.CODEX (neon/gpt-oss-* and every other neon/ model: Agent.OPEN_CODE)
 ```
 
