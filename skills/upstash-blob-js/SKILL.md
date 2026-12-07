@@ -237,12 +237,12 @@ export const { useDropzone } = dropzoneHooks<typeof uploads>()
 import { useDropzone } from "@/lib/dropzone"
 
 export function Dropzone() {
-  const { getRootProps, getInputProps, isDragActive, uploads } = useDropzone()
+  const { getRootProps, getInputProps, uploads } = useDropzone()
 
   return (
     <div {...getRootProps()}>
       <input {...getInputProps()} />
-      {isDragActive ? "Drop to upload" : "Drop files here, or click to pick them"}
+      Drop files here, or click to pick them
       {uploads.map((upload) => (
         <p key={upload.id}>
           {upload.file.name} {upload.status === "error" ? upload.error.message : `${upload.percent}%`}
