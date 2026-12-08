@@ -1,6 +1,6 @@
 ---
 name: upstash-blob-js
-description: Work with the @upstash/blob TypeScript/JavaScript SDK for S3-compatible object storage with direct browser uploads, presigned URLs, multipart, and signed reads. Use when storing files or blobs, uploading avatars, images, videos, attachments or user documents, letting a browser upload straight to storage without proxying bytes through a server, generating public or time-limited signed URLs, serving private files, streaming large files with pause and resume, setting cache headers on stored objects, or reaching an S3-compatible bucket from the AWS SDK.
+description: Work with the @upstash/blob TypeScript/JavaScript SDK for S3-compatible object storage with direct browser uploads, presigned URLs, multipart, and signed reads. Use when storing files or blobs, uploading avatars, images, videos, attachments or user documents, letting a browser upload straight to storage without proxying bytes through a server, building a drag and drop upload zone in React with @upstash/react-dropzone, generating public or time-limited signed URLs, serving private files, streaming large files with pause and resume, setting cache headers on stored objects, or reaching an S3-compatible bucket from the AWS SDK.
 license: MIT
 metadata:
   author: Upstash
@@ -214,6 +214,46 @@ await bucket.abortStaleMultipartUploads({ olderThan: "1d" })
 ```
 
 For routes where the bytes must pass through your app, write an ordinary route calling `bucket.put` and drive it with `useServerUpload` from `@upstash/blob/react`.
+
+## Drag and drop
+
+For a drop zone in React, use `@upstash/react-dropzone` rather than wiring drag events around `useUpload`. It has react-dropzone's prop getters, talks to the same upload route, and returns `uploads`: `useUpload` records plus an image `preview`, with refused files (wrong type, too large, empty, over `maxFiles`) as `status: "error"` entries. Its README is at `node_modules/@upstash/react-dropzone/README.md`.
+
+```bash
+npm install @upstash/react-dropzone
+```
+
+```ts
+// lib/dropzone.ts
+"use client"
+import { dropzoneHooks } from "@upstash/react-dropzone"
+import type { uploads } from "./uploads"
+
+export const { useDropzone } = dropzoneHooks<typeof uploads>()
+```
+
+```tsx
+"use client"
+import { useDropzone } from "@/lib/dropzone"
+
+export function Dropzone() {
+  const { getRootProps, getInputProps, uploads } = useDropzone()
+
+  return (
+    <div {...getRootProps()}>
+      <input {...getInputProps()} />
+      Drop files here, or click to pick them
+      {uploads.map((upload) => (
+        <p key={upload.id}>
+          {upload.file.name} {upload.status === "error" ? upload.error.message : `${upload.percent}%`}
+        </p>
+      ))}
+    </div>
+  )
+}
+```
+
+The route's `constraints` are the type and size limits, read from its `GET`. `useDropzone` takes every `useUpload` option, plus `maxFiles`, `multiple`, `validator`, `fullPage`, `autoUpload: false` with `startIdle()`, and `onChange(blobs)` to back a form field. A route with an `input` schema needs `useDropzone({ input })`, where `input` may be a function of the file.
 
 ## Caching
 
