@@ -224,8 +224,9 @@ box config init-command set 'cd /workspace/home && node server.js > server.log 2
 
 Reply with the URL itself, not just "it is running". Say that the box keeps costing
 money until `box delete --yes`, and that the URL is public to anyone who has it.
-If the page shows private data, ask the user first: publish it as is, or have them
-run `box public-url 3000 --basic-auth` in their own terminal to protect it.
+If the page shows private data, ask the user first: publish it as is, or protect it
+with `box public-url 3000 --basic-auth > public-url.txt`. The file gets the generated
+username and password; don't read it back, tell the user where it is.
 
 ## Files
 
@@ -542,7 +543,7 @@ box git clone --branch main --depth 1 <url>        # shallow, single branch
 box git commit -m "msg" --author-name N --author-email E
 box git push --branch feature/x                    # names the branch to push
 
-box public-url 3000 --bearer-token       # or --basic-auth; prints a generated credential: the user runs it
+box public-url 3000 --bearer-token > public-url.txt   # or --basic-auth; credential goes to the file, don't read it back
 box use --unset                          # drop this directory's .box, never a parent's
 
 box schedule agent --cron "0 9 * * *" --model <m> --effort high --timeout 300 --webhook-url <url> "..."
