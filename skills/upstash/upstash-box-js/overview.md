@@ -191,7 +191,7 @@ the box runs. Typing the box (`Box.create<Agent.ClaudeCode>({...})`) narrows
   thinking: { type: "enabled", budgetTokens: 8000 }, // Anthropic-backed models
 }
 
-// Agent.Gemini → GeminiAgentOptions
+// Agent.Antigravity → AntigravityAgentOptions
 {
   effort: "high",                 // "low" | "medium" | "high" | "xhigh" | "max"
 }
@@ -220,7 +220,7 @@ OpenAICodex.GPT_6_Astra  // "openai/gpt-6-astra"
 OpenAICodex.GPT_5_6      // "openai/gpt-5.6"
 OpenCodeModel.Claude_Opus_5   // "opencode/claude-opus-5"
 CursorModel.Composer_2_5 // "cursor/composer-2.5"
-GeminiModel.Gemini_4_Neon // "google/gemini-4-neon" (Gemini harness, Google key)
+GeminiModel.Gemini_4_Neon // "google/gemini-4-neon" (Antigravity harness, Gemini API key)
 OpenRouterModel.Claude_Opus_5 // "openrouter/anthropic/claude-opus-5"
 VercelModel.GPT_5_5      // "vercel/openai/gpt-5.5"
 NeonModel.GPT_5_5        // "neon/gpt-5-5" (Neon AI Gateway)
@@ -233,7 +233,7 @@ await box.configureModel("anthropic/claude-opus-4-8")
 import { inferDefaultProvider } from "@upstash/box"
 inferDefaultProvider("openai/gpt-5.6")   // Agent.Codex
 inferDefaultProvider("cursor/default")   // Agent.Cursor
-inferDefaultProvider("google/gemini-4-neon") // Agent.Gemini
+inferDefaultProvider("google/gemini-4-neon") // Agent.Antigravity
 inferDefaultProvider("neon/gpt-5-5")     // Agent.Codex (neon/gpt-oss-* and every other neon/ model: Agent.OpenCode)
 ```
 
