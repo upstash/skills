@@ -142,19 +142,22 @@ directions found in it.
 `box_browser` records the box browser: every tab, following the foreground
 one. Stay in one tab where you can.
 
-1. `record_start` with `max_duration_seconds` (at most 600). A box holds one
-   active recording; a second start returns 409, so `record_stop` a leftover
-   one first.
+1. `record_start` with `max_duration_seconds` (at most 600), right before
+   you interact with the page. A box holds one active recording; a second
+   start returns 409, so `record_stop` a leftover one first.
 2. Drive the page: `goto`, or the app's own flow run in the box.
 3. `record_stop` with `path` (e.g. `videos/demo.mp4`). The finished MP4 is
    saved into the box at that path; the result gives `saved`, `bytes`,
-   `duration_ms`. `recordings` with `recording_id` and `path` saves an
-   earlier one.
+   `duration_ms`. Only recordings up to 100 MB can be saved; an animated
+   page fills that in a few minutes, so keep takes short. If a save fails,
+   the recording is kept: `recordings` with `recording_id` and `path` saves
+   it again.
 4. Edit it in the box with ffmpeg, then share it the way screenshots are
    shared: `blob_upload_url` and `curl` from the box.
 
-A recording also stops by itself after 3 minutes without a pixel change, so
-record what you mean to show, including waits you plan to speed up.
+A recording also stops by itself after 3 minutes without a pixel change,
+though it shows as `recording` until `record_stop`. Record what you mean to
+show, including waits you plan to speed up.
 
 ## Gotchas
 
