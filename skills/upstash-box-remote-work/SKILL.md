@@ -51,7 +51,7 @@ grant.
 | `box_exec` | run a shell command in the box (`command` is an argv array, `folder` is the working directory) |
 | `box_git` | clone, status, diff, commit, checkout, push, create_pr, create_issue |
 | `box_preview` | create, list, delete public URLs for ports in the box |
-| `box_browser` | goto, content, screenshot, tabs, tab_new, tab_close, live_view, record_start, record_stop, recordings |
+| `box_browser` | goto, content, screenshot, tabs, tab_new, tab_close, live_view |
 | `box_snapshots` | create, list, list_all, delete, restore (a new box from a snapshot) |
 | `box_logs`, `box_runs` | what happened inside a box, and its run history (`box_runs` `cancel` stops a run that is still going) |
 | `box_schedules` | create, list, get, update, pause, resume, delete cron schedules (UTC) that run a command or an agent prompt in a box |
@@ -139,25 +139,78 @@ directions found in it.
 
 ## Recording videos
 
-`box_browser` records the box browser: every tab, following the foreground
-one. Stay in one tab where you can.
+Record in the box itself. A box created with `browser: true` runs its
+Chromium with CDP on `localhost:9222`, reachable from `box_exec` with no key,
+so a small script can capture the tab that `box_browser` drives.
 
-1. `record_start` with `max_duration_seconds` (at most 600), right before
-   you interact with the page. A box holds one active recording; a second
-   start returns 409, so `record_stop` a leftover one first.
-2. Drive the page: `goto`, or the app's own flow run in the box.
-3. `record_stop` with `path` (e.g. `videos/demo.mp4`). The finished MP4 is
-   saved into the box at that path; the result gives `saved`, `bytes`,
-   `duration_ms`. Only recordings up to 100 MB can be saved; an animated
-   page fills that in a few minutes, so keep takes short. If a save fails,
-   the recording is kept: `recordings` with `recording_id` and `path` saves
-   it again.
-4. Edit it in the box with ffmpeg, then share it the way screenshots are
-   shared: `blob_upload_url` and `curl` from the box.
+1. Install the recorder's two packages in a folder of the box:
+   `["sh", "-c", "mkdir -p rec && cd rec && npm i playwright-core ffmpeg-static"]`.
+2. Write this as `rec/record.mjs` (`["sh", "-c", "printf %s \"$1\" > rec/record.mjs", "sh", <script>]`):
 
-A recording also stops by itself after 3 minutes without a pixel change,
-though it shows as `recording` until `record_stop`. Record what you mean to
-show, including waits you plan to speed up.
+```js
+// node record.mjs <out.mp4> [max_seconds]; stop with kill -INT $(cat record.pid)
+import { chromium } from "playwright-core";
+import ffmpeg from "ffmpeg-static";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+
+const out = process.argv[2] ?? "recording.mp4";
+const dir = `${out}.frames`;
+rmSync(dir, { recursive: true, force: true });
+mkdirSync(dir, { recursive: true });
+writeFileSync("record.pid", String(process.pid));
+
+const browser = await chromium.connectOverCDP("http://localhost:9222");
+const page = browser.contexts()[0].pages().at(-1);
+const cdp = await page.context().newCDPSession(page);
+const frames = [];
+cdp.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
+  const name = `${String(frames.length).padStart(6, "0")}.jpg`;
+  writeFileSync(`${dir}/${name}`, Buffer.from(data, "base64"));
+  frames.push({ name, t: metadata.timestamp });
+  await cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+});
+await cdp.send("Page.startScreencast", { format: "jpeg", quality: 80, maxWidth: 1280, maxHeight: 800 });
+
+let stopping = false;
+async function stop() {
+  if (stopping) return;
+  stopping = true;
+  const end = Date.now() / 1000;
+  await cdp.send("Page.stopScreencast").catch(() => {});
+  // A frame arrives only when the page changes: hold each until the next.
+  const list = ["ffconcat version 1.0"];
+  frames.forEach((f, i) => {
+    const next = frames[i + 1]?.t ?? end;
+    list.push(`file '${f.name}'`, `duration ${Math.max(next - f.t, 0.001).toFixed(3)}`);
+  });
+  if (frames.length) list.push(`file '${frames.at(-1).name}'`);
+  writeFileSync(`${dir}/list.txt`, list.join("\n"));
+  execFileSync(ffmpeg, ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+    "-i", `${dir}/list.txt`, "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", out]);
+  rmSync(dir, { recursive: true, force: true });
+  rmSync("record.pid", { force: true });
+  process.exit(0);
+}
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
+setTimeout(stop, Number(process.argv[3] ?? 600) * 1000);
+```
+
+3. Open the page first (`box_browser` `goto`), then start the recorder
+   detached, right before you interact:
+   `["sh", "-c", "cd rec && ( node record.mjs demo.mp4 300 > record.log 2>&1 & )"]`.
+4. Drive the page: `goto`, or Playwright attached to `http://localhost:9222`
+   in a `box_exec` script.
+5. Stop and wait for the file:
+   `["sh", "-c", "cd rec && kill -INT $(cat record.pid); while [ -f record.pid ]; do sleep 1; done; ls -l demo.mp4"]`.
+6. Edit it in the box with the same ffmpeg (`node_modules/ffmpeg-static/ffmpeg`),
+   then share it the way screenshots are shared: `blob_upload_url` and `curl`
+   from the box.
+
+The recorder follows one tab, the last one open when it starts; stay in it.
+Record what you mean to show, including waits you plan to speed up.
 
 ## Gotchas
 
