@@ -93,7 +93,7 @@ export async function register() {
 
 ## Manual dev server
 
-If the automatic flow can't be used (non-Node runtime, CI without internet, custom binary), start the CLI in the background with its output going to a log file, then copy its `QSTASH_*` lines into the env file. The log holds the dev token and signing keys, so don't print or read it:
+If the automatic flow can't be used (non-Node runtime, CI without internet, custom binary), start the CLI in the background with its output going to a log file, then copy its `QSTASH_*` lines into the env file:
 
 ```bash
 npx @upstash/qstash-cli dev > .qstash-dev.log 2>&1 &
@@ -101,7 +101,7 @@ sleep 5
 grep -E '^QSTASH_[A-Z_]+=' .qstash-dev.log >> .env
 ```
 
-That adds `QSTASH_URL`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. Add `.qstash-dev.log` to `.gitignore`. Then read them from the environment and **leave `devMode` unset/false**:
+That adds `QSTASH_URL`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. These are local dev values, not your account's keys. Add `.qstash-dev.log` to `.gitignore`, and tell the user the dev server is running and that its values are in `.env`. Then read them from the environment and **leave `devMode` unset/false**:
 
 ```typescript
 const client = Client.fromEnv(); // QSTASH_URL and QSTASH_TOKEN from the env file
