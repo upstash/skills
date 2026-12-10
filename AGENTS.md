@@ -88,6 +88,10 @@ skills.sh matches multi-word searches against each skill's `description` (single
 
 `gemini-extension.json` at the root makes the repo installable with `gemini extensions install https://github.com/upstash/skills` (it clones the default branch; no tag needed). Listing in the gallery at geminicli.com/extensions is crawler-only: the repo must carry the `gemini-cli-extension` GitHub topic and have a tag, and there is no publish command or submission form. We have not tagged this repo for that yet, so bump `version` in `gemini-extension.json` only when the skills change in a way users should see.
 
+## Antigravity plugin
+
+`.antigravity-plugin/plugin.json` makes the repo root an Antigravity plugin: Antigravity reads that manifest first, and loads `skills/` and `mcp_config.json` (it uses `serverUrl`, not `url`) from the root. `.antigravity-plugin/README.md` is the Marketplace detail page. The MCP server signs in through OAuth with dynamic client registration, so the config carries no key. Install it locally with `agy plugin install <path to this repo>`, and check it with `agy plugin validate --strict .` before a release. Listing in the Antigravity Marketplace (`upstash@antigravity-plugins-partners`) goes through Google's partner intake form, linked from [Build plugins](https://antigravity.google/docs/build-plugins#publish-to-the-antigravity-marketplace).
+
 ## The plugin is titled "Upstash Redis"
 
 The skills and the MCP cover every Upstash product, and the descriptions list
@@ -117,9 +121,10 @@ text. `scripts/check-manifests.mjs` enforces both halves — the titles must say
 
 ## Plugin manifests must stay in sync
 
-Six manifests describe the same plugin to different clients: `plugin.json`
+Seven manifests describe the same plugin to different clients: `plugin.json`
 (portable Agent Plugins) plus `mcp.json`, `.claude-plugin/`, `.codex-plugin/`,
-`.cursor-plugin/` and `gemini-extension.json`. They drift easily — a change to
+`.cursor-plugin/`, `.antigravity-plugin/` (with `mcp_config.json`) and
+`gemini-extension.json`. They drift easily — a change to
 one is almost always a change to all of them.
 
 There is deliberately no `opencode.json` in the repo. Nothing would install it:
@@ -154,6 +159,7 @@ where a stray field is a hard validation failure rather than harmless noise.
 | Cursor | `github.com/cursor/plugins/schemas/` | yes | `logo` | **no** — the key itself is rejected |
 | Codex | `plugin-json-spec.md` in `openai/codex`, no URL | — | `interface.logo`, `interface.composerIcon` | none published |
 | Gemini CLI | none published | — | none | none published |
+| Antigravity | `antigravity.google/schemas/v1/plugin.json` | yes | `logo` | yes |
 
 Two traps worth remembering:
 

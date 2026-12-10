@@ -26,6 +26,8 @@ const codex = read(".codex-plugin/plugin.json");
 const cursor = read(".cursor-plugin/plugin.json");
 const cursorMarket = read(".cursor-plugin/marketplace.json");
 const gemini = read("gemini-extension.json");
+const antigravity = read(".antigravity-plugin/plugin.json");
+const antigravityMcp = read("mcp_config.json");
 const mcp = read("mcp.json");
 
 // Every manifest must agree on version, description, repository and license.
@@ -35,6 +37,7 @@ const manifests = {
   ".codex-plugin/plugin.json": codex,
   ".cursor-plugin/plugin.json": cursor,
   "gemini-extension.json": gemini,
+  ".antigravity-plugin/plugin.json": antigravity,
 };
 
 for (const [name, manifest] of Object.entries(manifests)) {
@@ -45,7 +48,7 @@ for (const [name, manifest] of Object.entries(manifests)) {
   }
 }
 
-for (const [name, manifest] of [[".claude-plugin/plugin.json", claude], [".codex-plugin/plugin.json", codex], [".cursor-plugin/plugin.json", cursor]]) {
+for (const [name, manifest] of [[".claude-plugin/plugin.json", claude], [".codex-plugin/plugin.json", codex], [".cursor-plugin/plugin.json", cursor], [".antigravity-plugin/plugin.json", antigravity]]) {
   for (const field of ["repository", "license"]) {
     if (manifest[field] !== root[field]) fail(`${name} ${field} must match plugin.json.`);
   }
@@ -56,6 +59,7 @@ const displayNames = {
   ".claude-plugin/plugin.json": claude.displayName,
   ".cursor-plugin/plugin.json": cursor.displayName,
   ".codex-plugin/plugin.json": codex.interface?.displayName,
+  ".antigravity-plugin/plugin.json": antigravity.displayName,
 };
 for (const [name, value] of Object.entries(displayNames)) {
   if (value !== DISPLAY_NAME) {
@@ -121,9 +125,10 @@ const schemaRefs = {
   "mcp.json": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   ".claude-plugin/plugin.json": "https://code.claude.com/schemas/plugin.json",
   ".claude-plugin/marketplace.json": "https://code.claude.com/schemas/marketplace.json",
+  ".antigravity-plugin/plugin.json": "https://antigravity.google/schemas/v1/plugin.json",
 };
 for (const [name, expected] of Object.entries(schemaRefs)) {
-  const actual = { "plugin.json": root, "mcp.json": mcp, ".claude-plugin/plugin.json": claude, ".claude-plugin/marketplace.json": claudeMarket }[name].$schema;
+  const actual = { "plugin.json": root, "mcp.json": mcp, ".claude-plugin/plugin.json": claude, ".claude-plugin/marketplace.json": claudeMarket, ".antigravity-plugin/plugin.json": antigravity }[name].$schema;
   if (actual !== expected) fail(`${name} $schema must be ${JSON.stringify(expected)} (got ${JSON.stringify(actual)}).`);
 }
 for (const [name, manifest] of [[".cursor-plugin/plugin.json", cursor], [".cursor-plugin/marketplace.json", cursorMarket]]) {
@@ -144,6 +149,7 @@ const mcpUrls = {
   ".codex-plugin/plugin.json": codex.mcpServers?.upstash?.url,
   ".cursor-plugin/plugin.json": cursor.mcpServers?.upstash?.url,
   "gemini-extension.json": gemini.mcpServers?.upstash?.httpUrl,
+  "mcp_config.json": antigravityMcp.mcpServers?.upstash?.serverUrl,
 };
 for (const [name, url] of Object.entries(mcpUrls)) {
   if (url !== MCP_URL) fail(`${name} must declare the Upstash MCP server at ${MCP_URL} (got ${JSON.stringify(url)}).`);
@@ -218,6 +224,24 @@ if (typeof claude.privacyPolicyUrl !== "string" || !claude.privacyPolicyUrl.star
 // Skills are the payload — every client that can be pointed at them should be.
 for (const [name, manifest] of [[".claude-plugin/plugin.json", claude], [".codex-plugin/plugin.json", codex], [".cursor-plugin/plugin.json", cursor]]) {
   if (manifest.skills !== "./skills/") fail(`${name} skills must be "./skills/".`);
+}
+
+// The Antigravity Marketplace requires these fields, and Antigravity's schema
+// is additionalProperties:false, so a field copied from another manifest
+// (category, tags, skills, mcpServers) fails `agy plugin validate`.
+const ANTIGRAVITY_FIELDS = ["$schema", "name", "displayName", "description", "version", "logo", "suggestedPrompts", "author", "homepage", "repository", "license", "keywords"];
+for (const field of ["name", "displayName", "description", "version", "logo", "suggestedPrompts", "author"]) {
+  if (antigravity[field] === undefined) fail(`.antigravity-plugin/plugin.json ${field} is required by the Antigravity Marketplace.`);
+}
+const extraAntigravity = Object.keys(antigravity).filter((key) => !ANTIGRAVITY_FIELDS.includes(key));
+if (extraAntigravity.length > 0) {
+  fail(`.antigravity-plugin/plugin.json has fields this repo doesn't use or Antigravity's schema rejects: ${extraAntigravity.join(", ")}.`);
+}
+if (!Array.isArray(antigravity.suggestedPrompts) || antigravity.suggestedPrompts.length < 1 || antigravity.suggestedPrompts.length > 3) {
+  fail(".antigravity-plugin/plugin.json suggestedPrompts must hold one to three prompts.");
+}
+if (typeof antigravity.logo === "string" && !existsSync(resolve(ROOT, antigravity.logo))) {
+  fail(`.antigravity-plugin/plugin.json logo references a missing file: ${antigravity.logo}`);
 }
 
 if (errors.length > 0) {

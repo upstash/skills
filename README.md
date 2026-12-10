@@ -1,6 +1,6 @@
 # Upstash Agent Skills
 
-Connect your AI coding agent to Upstash. This repo ships **skills** (per-SDK instruction packs your agent loads on demand) and the **plugin manifests** that install them — and now the **Upstash MCP server** — into Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Zed, and any Agent Skills–compatible client.
+Connect your AI coding agent to Upstash. This repo ships **skills** (per-SDK instruction packs your agent loads on demand) and the **plugin manifests** that install them — and now the **Upstash MCP server** — into Claude Code, Codex, Cursor, Gemini CLI, Antigravity, OpenCode, Zed, and any Agent Skills–compatible client.
 
 ## The Upstash agent surface
 
@@ -16,7 +16,7 @@ Connect your AI coding agent to Upstash. This repo ships **skills** (per-SDK ins
 
 - **`skills/upstash-*/`** — the per-SDK skill sources (each has a `SKILL.md`). Edit these.
 - **`skills/upstash/`** — the combined skill, **generated** from all the sources by `npm run build`. Never hand-edit it (see [`AGENTS.md`](AGENTS.md)).
-- **Plugin manifests** — `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, and the portable [Agent Plugins](https://agent-plugins.org) `plugin.json` + `mcp.json`. They make the repo installable as a plugin/extension. **These plugins now bundle the remote Upstash MCP server (OAuth), so installing the plugin sets up the skills *and* the MCP in one step** — no separate MCP configuration for Claude Code, Codex, Cursor, or Gemini CLI.
+- **Plugin manifests** — `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/` (with `mcp_config.json`), `gemini-extension.json`, and the portable [Agent Plugins](https://agent-plugins.org) `plugin.json` + `mcp.json`. They make the repo installable as a plugin/extension. **These plugins now bundle the remote Upstash MCP server (OAuth), so installing the plugin sets up the skills *and* the MCP in one step** — no separate MCP configuration for Claude Code, Codex, Cursor, or Gemini CLI.
 - **`zed-extension/`** — a Zed MCP server extension (Rust → Wasm).
 - **`assets/`** — branding used on the plugin card, read by Codex (`interface.logo` / `interface.composerIcon`) and Cursor (`logo`). Claude Code, Gemini CLI and the Agent Plugins schema have no icon field.
 
@@ -42,7 +42,7 @@ Connect your AI coding agent to Upstash. This repo ships **skills** (per-SDK ins
 
 ## Install
 
-Installing through a **plugin** (Claude Code, Codex, Cursor, Gemini CLI) sets up both the skills and the remote MCP server — approve the MCP's OAuth consent on first use. The skills-only installers (Agent Skills CLI, OpenCode, Zed) install skills; add the [MCP server](#mcp-server) separately if you want live account access, or use [`npx upstash`](#one-command-claude-code-codex-cursor-gemini-cli-vs-code-copilot-cli-opencode), which sets up both.
+Installing through a **plugin** (Claude Code, Codex, Cursor, Gemini CLI, Antigravity) sets up both the skills and the remote MCP server — approve the MCP's OAuth consent on first use. The skills-only installers (Agent Skills CLI, OpenCode, Zed) install skills; add the [MCP server](#mcp-server) separately if you want live account access, or use [`npx upstash`](#one-command-claude-code-codex-cursor-gemini-cli-vs-code-copilot-cli-opencode), which sets up both.
 
 For the full, up-to-date per-client instructions, see [Install by agent](https://upstash.com/docs/agent-resources/clients).
 
@@ -95,6 +95,17 @@ Gemini CLI loads this repo as an [extension](https://geminicli.com/docs/extensio
 ```bash
 gemini extensions install https://github.com/upstash/skills
 ```
+
+### Antigravity (skills + MCP)
+
+The repo is also an [Antigravity plugin](https://antigravity.google/docs/plugins): `.antigravity-plugin/plugin.json` with the skills under `skills/` and the remote MCP server in `mcp_config.json`. Install it from a clone:
+
+```bash
+git clone https://github.com/upstash/skills
+agy plugin install ./skills
+```
+
+Then open **Agent Settings → MCP Servers** and click **Authenticate** next to `upstash_upstash` to sign in with OAuth.
 
 ### OpenCode
 
