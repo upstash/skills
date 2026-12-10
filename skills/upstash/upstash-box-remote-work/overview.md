@@ -178,10 +178,13 @@ setTimeout(stop, Number(process.argv[3] ?? 600) * 1000);
 5. Stop and wait for the file:
    `["sh", "-c", "cd rec && kill -INT $(cat record.pid); while [ -f record.pid ]; do sleep 1; done; ls -l demo.mp4"]`.
 6. Edit it in the box with the same ffmpeg (`node_modules/ffmpeg-static/ffmpeg`),
-   then tell the user where it is in the box. To share it with a link, serve
-   the folder from the box (`python3 -m http.server 8080 --bind 0.0.0.0`,
-   detached) and `box_preview` `create` port 8080; the link lives as long as
-   the box.
+   then tell the user where it is in the box. To share it with a link, copy
+   only the finished video into an empty folder and serve that folder
+   (`mkdir -p /workspace/home/share && cp rec/demo.mp4 /workspace/home/share/`,
+   then `python3 -m http.server 8080 --bind 0.0.0.0 --directory /workspace/home/share`,
+   detached), and `box_preview` `create` port 8080. Never serve the checkout or
+   `rec/`. A visit to a paused box resumes it but not the server; set the
+   server as the box's init command (`box_config`) so the link keeps working.
 
 The recorder follows one tab, the last one open when it starts; stay in it.
 Record what you mean to show, including waits you plan to speed up.

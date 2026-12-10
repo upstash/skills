@@ -68,16 +68,17 @@ Precedence: flags > env vars > `.env` > saved config. Prefer a **read-only** API
 ## Redis
 
 ```bash
+set -o pipefail   # in scripts: a failed command stays a failure through the jq filters below
 upstash redis list | jq '.[] | {database_id, database_name, state, primary_region}'
 upstash redis get --db-id <id> --hide-credentials
 upstash redis create --name <name> --region <region> [--read-regions <r1> <r2>] | jq 'del(.password, .rest_token, .read_only_rest_token)'
 upstash redis create-branch --db-id <id> --name <branch-name> | jq 'del(.password, .rest_token, .read_only_rest_token)'
 upstash redis delete --db-id <id> [--dry-run]
-upstash redis rename --db-id <id> --name <new-name>
+upstash redis rename --db-id <id> --name <new-name> | jq '{database_id, database_name}'
 upstash redis reset-password --db-id <id> > upstash-credentials.json   # prints the new password
 upstash redis stats --db-id <id>
 
-upstash redis enable-tls --db-id <id>
+upstash redis enable-tls --db-id <id> | jq '{database_id, database_name, tls}'
 upstash redis {enable,disable}-eviction --db-id <id>
 upstash redis {enable,disable}-autoupgrade --db-id <id>
 upstash redis change-plan --db-id <id> --plan <free|payg|pro|paid>
@@ -171,7 +172,7 @@ Regions: `eu-west-1`, `us-central1`.
 
 ```bash
 upstash qstash list | jq '.[] | {id, region}'    # run first; maps region → id, without the tokens
-upstash qstash get --qstash-id <id> | jq 'del(.token, .password)'
+upstash qstash get --qstash-id <id> | jq '{id, region, state}'
 upstash qstash rotate-token --qstash-id <id> > upstash-credentials.json   # prints the new token
 upstash qstash set-plan --qstash-id <id> --plan <paid|qstash_fixed_1m|qstash_fixed_10m|qstash_fixed_100m>
 upstash qstash stats --qstash-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
@@ -188,7 +189,7 @@ The object commands, bucket names in place of ids, and `--write-env` need a rece
 ```bash
 upstash blob ls                                  # buckets; `blob list` is the same
 upstash blob get <bucket> --hide-credentials   # or --write-env .env.local
-upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] --write-env .env.local
+upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] | jq 'del(.token, .token_next)'   # --write-env .env.local only to point the app at the new bucket
 upstash blob delete <bucket> [--dry-run]         # empty buckets only
 upstash blob rb <bucket> --force                 # also removes a bucket that still holds objects
 upstash blob credentials [<bucket>]               # load into the shell as shown below, never print

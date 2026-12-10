@@ -710,7 +710,7 @@ box.delete_public_url(3000)
 ```
 
 When you, the agent, need a protected URL, don't call the auth variants and read the
-result: run `box public-url <port> --bearer-token --box <box-id> > public-url.txt` (or
+result: run `f=$(mktemp) && box public-url <port> --bearer-token --box <box-id> > "$f"` (or
 `--basic-auth`), don't read the file back, and tell the user where it is.
 
 A request to a public URL resumes a paused box and is held until the port is listening.
