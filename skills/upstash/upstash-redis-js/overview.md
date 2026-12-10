@@ -40,6 +40,8 @@ UPSTASH_REDIS_REST_TOKEN=your-token-here
 
 `Redis.fromEnv()` also reads `KV_REST_API_URL` and `KV_REST_API_TOKEN` as a fallback.
 
+> **No credentials yet?** If you're an agent that needs scratch Redis and the user hasn't provided a database, you can mint a temporary one with a single POST to `https://upstash.com/start-redis` (3-day TTL, no signup).
+
 ### Other Runtimes
 
 ```typescript
