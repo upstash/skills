@@ -105,7 +105,7 @@ git clone https://github.com/upstash/skills
 agy plugin install ./skills
 ```
 
-Then open **Agent Settings → MCP Servers** and click **Authenticate** next to `upstash_upstash` to sign in with OAuth.
+Installing opens the Upstash sign-in in your browser (OAuth); if the page shows a code, paste it into Antigravity. To check the connection or sign out later, open the plugin and go to **Accounts**.
 
 ### OpenCode
 

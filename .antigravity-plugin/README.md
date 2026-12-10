@@ -9,7 +9,7 @@ Connects Antigravity to your Upstash account and teaches it every Upstash SDK.
 
 ## Sign in
 
-The MCP server uses OAuth. After installing, open **Agent Settings → MCP Servers** and click **Authenticate** next to `upstash_upstash`. Sign in to Upstash in the browser and approve the consent screen. No API key is needed.
+Adding the plugin opens the Upstash sign-in in your browser. Sign in, approve the consent screen, and if the page shows a code, paste it into Antigravity. No API key is needed. To check the connection or sign out later, open the plugin and go to **Accounts**.
 
 ## Try
 
