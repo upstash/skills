@@ -57,7 +57,7 @@ Work with the upstash-box Python SDK for sandboxed cloud containers with AI agen
 
 ## [upstash-box-remote-work](upstash-box-remote-work/overview.md)
 
-Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks for an Upstash Box, or asks for work to run remotely, in a sandbox, in the cloud, or in a box: running, building, testing, cloning or editing code there, delivering a pull request, a public preview URL, a screenshot of a running app or a video of a browser session from a box, running several independent tasks in parallel on separate boxes, or a code factory that turns a list of tasks into a list of pull requests.
+Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, a screenshot of a running app, or a video of a browser session, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies only when the user asks for a remote box or names Upstash.
 
 ## [upstash-cli](upstash-cli/overview.md)
 
@@ -77,7 +77,7 @@ Work with the @upstash/redis TypeScript/JavaScript SDK, a serverless HTTP-based 
 
 ## [upstash-redis-start](upstash-redis-start/overview.md)
 
-Provision a zero-config, no-signup, temporary Upstash Redis database for an AI agent with a single POST to https://upstash.com/start-redis, with no account, API key, or SDK setup required. Use when the user wants a scratch Redis database right now and has not provided credentials, for a quick prototype or demo, short-term state across tool calls, a sub-agent work queue, or ranked recall. Ask the user before creating one. Covers idempotent creation and re-fetching credentials, calling the database through the body-style REST API or the official SDKs, and telling the user how to claim it. The database lives 3 days unless the user claims it; not for production data, PII, or secrets.
+Provision a zero-config, no-signup, temporary Upstash Redis database for an AI agent with a single POST to https://upstash.com/start-redis, with no account, API key, or SDK setup required. Use when an agent needs scratch Redis right now and the user has not provided credentials, for short-term memory across tool calls, a sub-agent work queue, ranked recall, or a quick prototype or demo. Ask the user before creating one. Covers idempotent creation and re-fetching credentials, calling the database through the body-style REST API or the official SDKs, and telling the user how to claim it. The database lives 3 days unless the user claims it; not for production data, PII, or secrets.
 
 ## [upstash-search-js](upstash-search-js/overview.md)
 

@@ -3,10 +3,10 @@
 A zero-config Redis database for AI agents — **no signup, no UI, no SDK setup**. One HTTP request returns a working endpoint + token. Databases live for **3 days** unless the user claims them.
 
 Use this when:
-- The user needs Redis right now and has not given you credentials.
-- The task needs short-term state across tool calls, a sub-agent work queue, or recent-first ranked recall.
+- The agent needs Redis right now and the user has not given you credentials.
+- You want short-term memory across tool calls, a sub-agent work queue, or recent-first ranked recall.
 
-**Ask first.** Before creating a database, tell the user what you are about to create (a temporary Upstash Redis database that expires in 3 days) and wait for them to agree. Don't store the user's messages or anything else from the conversation in it unless the user asks you to.
+Ask the user before creating a database, and before storing anything from the conversation in it.
 
 This is built for quick experiments, prototypes, and demos rather than production workloads or anything tied to a real user account — the database is temporary and unauthenticated until claimed, so keep PII, secrets, and production credentials out of it.
 
@@ -54,7 +54,7 @@ You can also use the official SDKs against the same endpoint + token (`@upstash/
 | Need | Commands |
 |------|----------|
 | Short-term memory across tool calls in one run | `SET key value EX <ttl>` / `GET key` |
-| Recent-first log of task results | `LPUSH log:<task> <json>` / `LRANGE log:<task> 0 20` |
+| Conversation / turn-by-turn log | `LPUSH chat:<user> <json>` / `LRANGE chat:<user> 0 20` |
 | Sub-agent work queue (producer/consumer) | `LPUSH jobs <json>` / `RPOP jobs` |
 | Ranked memory (recent-first or score-first) | `ZADD memories <score> <member>` / `ZREVRANGE memories 0 9` |
 
