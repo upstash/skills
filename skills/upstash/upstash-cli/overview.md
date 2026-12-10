@@ -59,16 +59,17 @@ Precedence: flags > env vars > `.env` > saved config. Prefer a **read-only** API
 ## Redis
 
 ```bash
-upstash redis list
-upstash redis get --db-id <id> [--hide-credentials]
-upstash redis create --name <name> --region <region> [--read-regions <r1> <r2>]
-upstash redis create-branch --db-id <id> --name <branch-name>
+set -o pipefail   # in scripts: a failed command stays a failure through the jq filters below
+upstash redis list | jq '.[] | {database_id, database_name, state, primary_region}'
+upstash redis get --db-id <id> --hide-credentials
+upstash redis create --name <name> --region <region> [--read-regions <r1> <r2>] | jq 'del(.password, .rest_token, .read_only_rest_token)'
+upstash redis create-branch --db-id <id> --name <branch-name> | jq 'del(.password, .rest_token, .read_only_rest_token)'
 upstash redis delete --db-id <id> [--dry-run]
-upstash redis rename --db-id <id> --name <new-name>
+upstash redis rename --db-id <id> --name <new-name> | jq '{database_id, database_name}'
 upstash redis reset-password --db-id <id> > upstash-credentials.json   # prints the new password
 upstash redis stats --db-id <id>
 
-upstash redis enable-tls --db-id <id>
+upstash redis enable-tls --db-id <id> | jq '{database_id, database_name, tls}'
 upstash redis {enable,disable}-eviction --db-id <id>
 upstash redis {enable,disable}-autoupgrade --db-id <id>
 upstash redis change-plan --db-id <id> --plan <free|payg|pro|paid>
@@ -79,7 +80,7 @@ upstash redis move-to-team --db-id <id> --team-id <id>
 
 Regions — AWS: `us-east-1`, `us-east-2`, `us-west-1`, `us-west-2`, `ca-central-1`, `eu-central-1`, `eu-west-1`, `eu-west-2`, `sa-east-1`, `ap-south-1`, `ap-northeast-1`, `ap-southeast-1`, `ap-southeast-2`, `af-south-1`. GCP: `us-central1`, `us-east4`, `europe-west1`, `asia-northeast1`.
 
-`create-branch` makes a branch: a point-in-time copy of a database (or of another branch) with its own endpoint and password, billed as pay-as-you-go. It returns in state `creating`; poll `upstash redis get --db-id <database_id of the branch>` until `state` is `active`. The other `redis` commands take a branch's id like any database's. A branch cannot be merged back. To use it from application code, write its credentials to the env file as shown under [Redis credentials](#redis-credentials); the CLI does not write them itself.
+`create-branch` makes a branch: a point-in-time copy of a database (or of another branch) with its own endpoint and password, billed as pay-as-you-go. It returns in state `creating`; poll `upstash redis get --db-id <database_id of the branch> --hide-credentials` until `state` is `active`. The other `redis` commands take a branch's id like any database's. A branch cannot be merged back. To use it from application code, write its credentials to the env file as shown under [Redis credentials](#redis-credentials); the CLI does not write them itself.
 
 ### Redis backups
 
@@ -128,9 +129,9 @@ upstash team remove-member --team-id <id> --member-email <email> [--dry-run]
 ## Vector
 
 ```bash
-upstash vector list
-upstash vector get --index-id <id>
-upstash vector create --name <name> --region <region> --similarity-function <fn> --dimension-count <n> [--type payg] [--index-type <type>] [--embedding-model <m>] [--sparse-embedding-model <m>]
+upstash vector list | jq '.[] | {id, name, region, index_type}'
+upstash vector get --index-id <id> | jq 'del(.token, .read_only_token)'
+upstash vector create --name <name> --region <region> --similarity-function <fn> --dimension-count <n> [--type payg] [--index-type <type>] [--embedding-model <m>] [--sparse-embedding-model <m>] | jq 'del(.token, .read_only_token)'
 upstash vector delete --index-id <id> [--dry-run]
 upstash vector rename --index-id <id> --name <new-name>
 upstash vector reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
@@ -145,9 +146,9 @@ Regions: `eu-west-1`, `us-east-1`, `us-central1`. Similarity: `COSINE`, `EUCLIDE
 ## Search
 
 ```bash
-upstash search list
-upstash search get --index-id <id>
-upstash search create --name <name> --region <region> --type <free|payg|fixed>
+upstash search list | jq '.[] | {id, name, region}'
+upstash search get --index-id <id> | jq 'del(.token, .read_only_token)'
+upstash search create --name <name> --region <region> --type <free|payg|fixed> | jq 'del(.token, .read_only_token)'
 upstash search delete --index-id <id> [--dry-run]
 upstash search rename --index-id <id> --name <new-name>
 upstash search reset-password --index-id <id> > upstash-credentials.json   # prints the new tokens
@@ -162,7 +163,7 @@ Regions: `eu-west-1`, `us-central1`.
 
 ```bash
 upstash qstash list | jq '.[] | {id, region}'    # run first; maps region → id, without the tokens
-upstash qstash get --qstash-id <id> | jq 'del(.token, .password)'
+upstash qstash get --qstash-id <id> | jq '{id, region, state}'
 upstash qstash rotate-token --qstash-id <id> > upstash-credentials.json   # prints the new token
 upstash qstash set-plan --qstash-id <id> --plan <paid|qstash_fixed_1m|qstash_fixed_10m|qstash_fixed_100m>
 upstash qstash stats --qstash-id <id> [--period <1h|3h|12h|1d|3d|7d|30d>]
@@ -178,11 +179,11 @@ The object commands, bucket names in place of ids, and `--write-env` need a rece
 
 ```bash
 upstash blob ls                                  # buckets; `blob list` is the same
-upstash blob get <bucket> [--hide-credentials] [--write-env <path>]
-upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] [--write-env <path>]
+upstash blob get <bucket> --hide-credentials   # or --write-env .env.local
+upstash blob create --name <name> [--visibility <private|public>] [--cors <origin> <origin>] | jq 'del(.token, .token_next)'   # --write-env .env.local only to point the app at the new bucket
 upstash blob delete <bucket> [--dry-run]         # empty buckets only
 upstash blob rb <bucket> --force                 # also removes a bucket that still holds objects
-upstash blob credentials [<bucket>]
+upstash blob credentials [<bucket>]               # load into the shell as shown below, never print
 ```
 
 `<bucket>` is a bucket name or id. Buckets are `private` by default. `blob get` returns the bucket token, which is a bearer secret for the whole bucket: pass `--hide-credentials` when you only need the metadata, or `--write-env .env.local` to put it where `@upstash/blob` reads it. `--write-env` writes the token to that file as `UPSTASH_BLOB_TOKEN` (file created if missing, other lines kept, mode 600) and prints the bucket without its tokens. It is not the global `--env-path`, which reads credentials.

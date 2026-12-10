@@ -697,12 +697,11 @@ Expose box ports as public URLs with optional auth.
 public_url = box.get_public_url(3000)
 # public_url: PublicURL(url="https://{id}-3000.preview.box.upstash.com", port)
 
-# The auth variants return the credential once (see below).
+# Auth variants, for app code that hands the link to the user who asked for it.
+# The credential is returned once; pass it on, don't log or store it.
 authed = box.get_public_url(3000, bearer_token=True)
-# authed: PublicURL(url, port, token)
-
-basic = box.get_public_url(3000, basic_auth=True)
-# basic: PublicURL(url, port, username, password)
+send_link_to_user(user_id, url=authed.url, token=authed.token)  # your app's delivery
+# basic_auth=True returns PublicURL(url, port, username, password) instead
 
 result = box.list_public_urls()  # {"public_urls": [PublicURLListItem, ...]}
 # each: PublicURLListItem(id, port, url, created_at, basic_auth, bearer_token). The booleans
@@ -710,11 +709,9 @@ result = box.list_public_urls()  # {"public_urls": [PublicURLListItem, ...]}
 box.delete_public_url(3000)
 ```
 
-The auth variants are for application code that hands the credential straight to its
-recipient, for example in a response to the signed-in user who asked for the link. When
-you, the agent, need a protected URL, don't call them and read the result: ask the user to
-run `box public-url <port> --bearer-token --box <box-id>` (or `--basic-auth`) in their own
-terminal, so the credential never enters the conversation.
+When you, the agent, need a protected URL, don't call the auth variants and read the
+result: run `f=$(mktemp) && box public-url <port> --bearer-token --box <box-id> > "$f"` (or
+`--basic-auth`), don't read the file back, and tell the user where it is.
 
 A request to a public URL resumes a paused box and is held until the port is listening.
 Set an `init_command` that starts the app, so it comes back up on that resume.

@@ -664,12 +664,11 @@ Expose box ports as public URLs with optional auth.
 const publicURL = await box.getPublicURL(3000)
 // publicURL: { url: "https://{id}-3000.preview.box.upstash.com", port }
 
-// The auth variants return the credential once (see below).
-const authed = await box.getPublicURL(3000, { bearerToken: true })
-// authed: { url, port, token }
-
-const basic = await box.getPublicURL(3000, { basicAuth: true })
-// basic: { url, port, username, password }
+// Auth variants, for app code that hands the link to the user who asked for it.
+// The credential is returned once; pass it on, don't log or store it.
+const { url, token } = await box.getPublicURL(3000, { bearerToken: true })
+await sendLinkToUser(userId, { url, token })  // your app's delivery
+// { basicAuth: true } returns { url, port, username, password } instead
 
 const { publicURLs } = await box.listPublicURLs()
 // each: { id, port, url, created_at, basic_auth, bearer_token }. The booleans say which
@@ -677,11 +676,9 @@ const { publicURLs } = await box.listPublicURLs()
 await box.deletePublicURL(3000)
 ```
 
-The auth variants are for application code that hands the credential straight to its
-recipient, for example in a response to the signed-in user who asked for the link. When
-you, the agent, need a protected URL, don't call them and read the result: ask the user to
-run `box public-url <port> --bearer-token --box <box-id>` (or `--basic-auth`) in their own
-terminal, so the credential never enters the conversation.
+When you, the agent, need a protected URL, don't call the auth variants and read the
+result: run `f=$(mktemp) && box public-url <port> --bearer-token --box <box-id> > "$f"` (or
+`--basic-auth`), don't read the file back, and tell the user where it is.
 
 A request to a public URL resumes a paused box and is held until the port is listening.
 Set an `initCommand` that starts the app, so it comes back up on that resume.

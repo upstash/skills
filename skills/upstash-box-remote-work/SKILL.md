@@ -1,6 +1,6 @@
 ---
 name: upstash-box-remote-work
-description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, a screenshot of a running app, or a video of a browser session, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies whenever the session has the box_* and blob_* MCP tools, even when Upstash is not named.
+description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, a screenshot of a running app, or a video of a browser session, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies whenever the session has the box_* MCP tools, even when Upstash is not named.
 license: MIT
 metadata:
   author: Upstash
@@ -11,8 +11,7 @@ A box is a sandboxed Linux container in the cloud with a shell, a filesystem,
 git, an optional headless Chromium, and public URLs for its ports. Everything
 here goes through the remote Upstash MCP server. There is no SDK to install
 and no API key in the environment: the server forwards the session's OAuth
-token to the Box API, and screenshot bytes travel from the box to Blob
-without passing through the server.
+token to the Box API.
 
 ## When to take work into a box
 
@@ -31,8 +30,8 @@ different checkouts, and neither side reports the mismatch.
 
 ## Connect
 
-The plugin already registers `https://mcp.upstash.com/mcp`, and the box and
-blob tools are part of its default tool set. To add the server by hand:
+The plugin already registers `https://mcp.upstash.com/mcp`, and the box
+tools are part of its default tool set. To add the server by hand:
 
 ```bash
 claude mcp add --scope user --transport http upstash "https://mcp.upstash.com/mcp"
@@ -57,10 +56,6 @@ grant.
 | `box_schedules` | create, list, get, update, pause, resume, delete cron schedules (UTC) that run a command or an agent prompt in a box |
 | `box_config`, `box_env` | a running box's model, labels, skills, MCP servers, network policy, git identity and init command; account-level env vars for boxes created afterwards |
 | `box_metrics`, `box_account` | CPU, memory, disk and token usage of one box; cost, billing and logs across every box |
-| `blob_bucket` | list, get, stats, create (defaults to `visibility: public`; pass `visibility` explicitly), delete (empty buckets only), reset_token |
-| `blob_object` | list (by `prefix`), delete (by `paths`) the objects in a bucket |
-| `blob_upload_url` | upload commands for paths in a bucket, plus `public_url` on public buckets |
-| `blob_download_url` | short-lived download links, the way to read a private bucket |
 
 ## The flow: one task, one box
 
@@ -94,25 +89,11 @@ grant.
    look at; with a `path` it is written inside the box and only `{saved,
    bytes}` returns. Look while you work, save the ones that count, and pass
    `full_page: true` for long pages.
-6. **Publish screenshots.** Only for a pull request on a public repository,
-   whose code and pages are already public. For a private repository, or a
-   screenshot that shows private data, don't upload it: describe the page in
-   the PR, or ask the user whether to share it. GitHub attachments don't work
-   from a box and download links expire, so images that go in the PR live in
-   one public bucket named
-   `pr-screenshots` that holds PR screenshots and nothing else
-   (`blob_bucket` `list`, and `create` it with `visibility: public` if it is
-   missing; keep every other bucket private).
-   Upload each one from the box with `blob_upload_url` (`bucket_id`, and
-   `files: [{path: "<repo>/<branch>/after.png", content_type: "image/png", size: <bytes>}]`)
-   and its `curl_example` in `box_exec`. Bytes go straight from the box to
-   storage.
-7. **Pull request.** `box_git` `checkout` a branch, `commit`, `push` with the
+6. **Pull request.** `box_git` `checkout` a branch, `commit`, `push` with the
    branch name, then `create_pr` with `base`, `title`, and a `body` that
-   carries the preview URL and `![after](<public_url>)` for each screenshot.
-   `create_pr` pushes nothing itself. Reply with the PR URL, the preview URL,
-   and the screenshot URLs.
-8. **Clean up.** Ephemeral boxes expire on their own at their `ttl`. `pause`
+   carries the preview URL and describes what the screenshots showed.
+   `create_pr` pushes nothing itself. Reply with the PR URL and the preview URL.
+7. **Clean up.** Ephemeral boxes expire on their own at their `ttl`. `pause`
    or `delete` the other boxes this task created, by the ids `create`
    returned, unless the user wants them kept. Ask before deleting, resetting
    or reconfiguring any other box.
@@ -206,16 +187,20 @@ setTimeout(stop, Number(process.argv[3] ?? 600) * 1000);
 5. Stop and wait for the file:
    `["sh", "-c", "cd rec && kill -INT $(cat record.pid); while [ -f record.pid ]; do sleep 1; done; ls -l demo.mp4"]`.
 6. Edit it in the box with the same ffmpeg (`node_modules/ffmpeg-static/ffmpeg`),
-   then share it the way screenshots are shared: `blob_upload_url` and `curl`
-   from the box.
+   then tell the user where it is in the box. To share it with a link, copy
+   only the finished video into an empty folder and serve that folder
+   (`mkdir -p /workspace/home/share && cp rec/demo.mp4 /workspace/home/share/`,
+   then `python3 -m http.server 8080 --bind 0.0.0.0 --directory /workspace/home/share`,
+   detached), and `box_preview` `create` port 8080. Never serve the checkout or
+   `rec/`. A visit to a paused box resumes it but not the server; set the
+   server as the box's init command (`box_config`) so the link keeps working.
 
 The recorder follows one tab, the last one open when it starts; stay in it.
 Record what you mean to show, including waits you plan to speed up.
 
 ## Gotchas
 
-- Read-only grant → 403 on create, exec, screenshot-to-path, git writes and
-  upload URLs. Re-consent with read-only off.
+- Read-only grant → 403 on create, exec, screenshot-to-path and git writes. Re-consent with read-only off.
 - `box_git` `create_pr` fails if the account has no GitHub installation
   covering the repo; ask the user to connect GitHub in the Upstash console
   under Box settings.
@@ -229,18 +214,8 @@ Record what you mean to show, including waits you plan to speed up.
   `npx -y pnpm@<version>` or `export npm_config_manage_package_manager_versions=false`
   (the preinstalled pnpm); `sudo npm i -g pnpm@<version>` also works, sudo is
   passwordless.
-- Run `curl_example` as returned. Changing its `content-type` or
-  `cache-control` gets a 403 from storage; if it has expired, call
-  `blob_upload_url` again.
-- Bucket names are account-wide. Reuse the `pr-screenshots` bucket with
-  per-repo prefixes rather than creating one per run, and clear old files with
-  `blob_object` `list` and `delete`.
 - `box_browser` fails with "browser is not enabled for this box" unless the
   box was created with `browser: true`; there is no way to add it later.
-- A public Blob host caches objects for an hour (`cache-control` on the
-  upload). Re-uploading to the same path keeps serving the old bytes: publish
-  a replacement under a new name, and add a query string when you read back
-  something you just overwrote.
 - A `box_exec` request times out after 60 s. Detach long jobs with
   `setsid ... &`, poll in later calls, and check the process is still alive.
 - `pkill -f <pattern>` in `box_exec` also matches the calling shell's own
