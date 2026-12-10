@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "upstash",
+  "displayName": "Upstash Redis",
+  "description": "The Upstash MCP server plus agent skills for every Upstash SDK and CLI — Redis, QStash, Workflow, Box, Blob, Ratelimit, Vector, and Search.",
+  "version": "1.2.18",
+  "logo": "assets/upstash-icon.svg",
+  "suggestedPrompts": [
+    "List my Upstash databases and show their usage stats.",
+    "Add caching to this route with Upstash Redis.",
+    "Run this background job through QStash on a cron schedule."
+  ],
+  "author": {
+    "name": "Upstash",
+    "email": "support@upstash.com",
+    "url": "https://upstash.com"
+  },
+  "homepage": "https://upstash.com",
+  "repository": "https://github.com/upstash/skills",
+  "license": "MIT",
+  "keywords": ["upstash", "mcp", "redis", "cache", "qstash", "queue", "vector", "search", "workflow", "ratelimit", "box", "sandbox", "blob", "storage", "serverless"]
+}
