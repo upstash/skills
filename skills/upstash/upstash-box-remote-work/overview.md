@@ -6,8 +6,12 @@ token to the Box API.
 
 ## When to take work into a box
 
-- The user asks for it: remote, in a sandbox, in the cloud, in a box, not on
-  my machine.
+Take work into a box when the user asks for it: an Upstash Box, remote, in a
+sandbox, in the cloud, in a box, not on my machine.
+
+A box can also help when the user hasn't asked. In these cases, suggest it
+and wait for the user to agree before creating one:
+
 - The deliverable is a **pull request**, a **public preview URL**, or a
   **screenshot** of the running result. A box has GitHub credentials, public
   ports and a browser; the local machine often has none of the three.

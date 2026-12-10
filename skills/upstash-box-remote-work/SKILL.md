@@ -1,6 +1,6 @@
 ---
 name: upstash-box-remote-work
-description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks to run, build, test, clone, or edit something remotely, in a sandbox, in the cloud, or in a box, when the deliverable is a pull request, a public preview URL, a screenshot of a running app, or a video of a browser session, when the local machine cannot deliver (no GitHub login for gh, no way to expose a port, a dirty or slow local checkout), when several independent tasks should run in parallel on separate machines, or a code factory that turns a list of tasks into a list of pull requests. Applies whenever the session has the box_* MCP tools, even when Upstash is not named.
+description: Do work in an Upstash Box, a sandboxed cloud container driven through the remote Upstash MCP server (mcp.upstash.com), instead of on the local machine. Use when the user asks for an Upstash Box, or asks for work to run remotely, in a sandbox, in the cloud, or in a box: running, building, testing, cloning or editing code there, delivering a pull request, a public preview URL, a screenshot of a running app or a video of a browser session from a box, running several independent tasks in parallel on separate boxes, or a code factory that turns a list of tasks into a list of pull requests.
 license: MIT
 metadata:
   author: Upstash
@@ -15,8 +15,12 @@ token to the Box API.
 
 ## When to take work into a box
 
-- The user asks for it: remote, in a sandbox, in the cloud, in a box, not on
-  my machine.
+Take work into a box when the user asks for it: an Upstash Box, remote, in a
+sandbox, in the cloud, in a box, not on my machine.
+
+A box can also help when the user hasn't asked. In these cases, suggest it
+and wait for the user to agree before creating one:
+
 - The deliverable is a **pull request**, a **public preview URL**, or a
   **screenshot** of the running result. A box has GitHub credentials, public
   ports and a browser; the local machine often has none of the three.
