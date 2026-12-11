@@ -140,11 +140,13 @@ ssh <box-id>@us-east-1.box.upstash.com
 
 A person can open the same shell in the browser: the **Terminal** tab on the box's page in the Upstash Console.
 
-Commands run as `boxuser`, so a global npm install needs sudo, which is
-passwordless:
+Commands run as `boxuser`, which cannot write to the global npm prefix. Run a
+tool the task needs with `npx -y`, or install it into the project. Use sudo
+(passwordless) only when a global install is really needed:
 
 ```bash
-box exec -- 'sudo npm install -g @upstash/docs7'   # EACCES without sudo
+box exec -C repo -- 'npx -y pnpm@9 install'
+box exec -- 'sudo npm install -g pnpm@9'   # EACCES without sudo
 ```
 
 One argument is a shell expression, sent as written, so pipes and redirection work.
