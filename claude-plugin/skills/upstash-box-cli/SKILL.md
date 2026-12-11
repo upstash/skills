@@ -154,7 +154,7 @@ tool the task needs with `npx -y`, or install it into the project. Use sudo
 (passwordless) only when a global install is really needed:
 
 ```bash
-box exec -- 'npx -y pnpm@9 install'
+box exec -C repo -- 'npx -y pnpm@9 install'
 box exec -- 'sudo npm install -g pnpm@9'   # EACCES without sudo
 ```
 
