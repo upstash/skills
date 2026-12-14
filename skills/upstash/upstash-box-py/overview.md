@@ -576,14 +576,14 @@ tab.act(acted.actions[0])
 
 # Live view + raw CDP
 live_url = tab.live_view_url()  # view-only screencast page/iframe
-cdp_url = box.browser.cdp_url()  # wss://…?token=… — no extra auth wiring
+# box.browser.cdp_url() returns wss://…?token=…: pass it straight to Playwright, never print or log it
 tab.close()
 
 # Drive the same browser from Playwright (pip install playwright)
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    remote = p.chromium.connect_over_cdp(cdp_url)
+    remote = p.chromium.connect_over_cdp(box.browser.cdp_url())
     context = remote.contexts[0] if remote.contexts else remote.new_context()
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("http://localhost:3000")

@@ -560,7 +560,7 @@ await tab.act(acted.actions[0])
 
 // Live view + raw CDP
 const liveUrl = await tab.liveViewUrl()      // view-only screencast page/iframe
-const cdpUrl = await box.browser.cdpUrl()    // wss://…?token=… — no extra auth wiring
+const cdpUrl = await box.browser.cdpUrl()    // wss://…?token=…: pass it to the client, never print or log it
 await tab.close()
 
 // Drive the same browser from Playwright / Puppeteer / Stagehand
