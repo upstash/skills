@@ -102,10 +102,12 @@ async function example() {
 
 // Delete an entry only when the user chose to drop it instead of resuming or restarting it
 async function deleteDlqEntry(dlqId: string) {
-  await fetch(`${base}/workflows/dlq/${dlqId}`, {
+  const res = await fetch(`${base}/workflows/dlq/${dlqId}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
+  // fetch resolves on HTTP errors, so check the status before reporting success
+  if (!res.ok) throw new Error(`DLQ delete failed: ${res.status} ${await res.text()}`);
 }
 ```
 
