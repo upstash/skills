@@ -149,10 +149,12 @@ ssh <box-id>@us-east-1.box.upstash.com
 
 A person can open the same shell in the browser: the **Terminal** tab on the box's page in the Upstash Console.
 
-Commands run as `boxuser`, so a global npm install needs sudo, which is
-passwordless:
+Commands run as `boxuser`, which cannot write to the global npm prefix. Run a
+tool the task needs with `npx -y`, or install it into the project. Use sudo
+(passwordless) only when a global install is really needed:
 
 ```bash
+box exec -C repo -- 'npx -y pnpm install'   # pnpm switches to the project's packageManager version
 box exec -- 'sudo npm install -g @upstash/docs7'   # EACCES without sudo
 ```
 
@@ -233,8 +235,10 @@ box config init-command set 'cd /workspace/home && node server.js > server.log 2
 
 Reply with the URL itself, not just "it is running". Say that the box keeps costing
 money until `box delete --yes`, and that the URL is public to anyone who has it.
-If the page shows private data, ask the user first: publish it as is, or have them
-run `box public-url 3000 --basic-auth` in their own terminal to protect it.
+If the page shows private data, ask the user first: publish it as is, or protect it
+with `f=$(mktemp) && box public-url 3000 --basic-auth > "$f"`. `mktemp` makes an
+owner-only file outside the checkout; it gets the generated username and password.
+Don't read it back; tell the user its path.
 
 ## Files
 
@@ -551,7 +555,7 @@ box git clone --branch main --depth 1 <url>        # shallow, single branch
 box git commit -m "msg" --author-name N --author-email E
 box git push --branch feature/x                    # names the branch to push
 
-box public-url 3000 --bearer-token       # or --basic-auth; prints a generated credential: the user runs it
+f=$(mktemp) && box public-url 3000 --bearer-token > "$f"   # or --basic-auth; owner-only file outside the checkout, don't read it back
 box use --unset                          # drop this directory's .box, never a parent's
 
 box schedule agent --cron "0 9 * * *" --model <m> --effort high --timeout 300 --webhook-url <url> "..."

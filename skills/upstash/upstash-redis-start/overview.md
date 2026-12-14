@@ -4,7 +4,9 @@ A zero-config Redis database for AI agents — **no signup, no UI, no SDK setup*
 
 Use this when:
 - The agent needs Redis right now and the user has not given you credentials.
-- You want short-term memory across tool calls, conversation history, a sub-agent work queue, or recent-first ranked recall.
+- You want short-term memory across tool calls, a sub-agent work queue, or recent-first ranked recall.
+
+Ask the user before creating a database, and before storing anything from the conversation in it.
 
 This is built for quick experiments, prototypes, and demos rather than production workloads or anything tied to a real user account — the database is temporary and unauthenticated until claimed, so keep PII, secrets, and production credentials out of it.
 

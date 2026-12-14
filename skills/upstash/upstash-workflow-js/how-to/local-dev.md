@@ -62,7 +62,7 @@ See the [QStash Local Development skill](../../upstash-qstash-js/fundamentals/lo
 
 ## 1. Start the QStash Local Development Server
 
-Prefer the automatic flow above: it needs no credentials in the env file. To run the dev server yourself, start the CLI in the background with its output going to a log file, then copy its `QSTASH_*` lines into `.env`. The log holds the dev token and signing keys, so don't print or read it:
+Prefer the automatic flow above: it needs no credentials in the env file. To run the dev server yourself, start the CLI in the background with its output going to a log file, then copy its `QSTASH_*` lines into `.env`:
 
 ```bash
 npx @upstash/qstash-cli dev > .qstash-dev.log 2>&1 &
@@ -70,7 +70,7 @@ sleep 5
 grep -E '^QSTASH_[A-Z_]+=' .qstash-dev.log >> .env
 ```
 
-That adds `QSTASH_URL` (default `http://127.0.0.1:8080`), `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`, so the workflow client uses the local environment. Add `.qstash-dev.log` to `.gitignore`.
+That adds `QSTASH_URL` (default `http://127.0.0.1:8080`), `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`, so the workflow client uses the local environment. These are local dev values, not your account's keys. Add `.qstash-dev.log` to `.gitignore`, and tell the user the dev server is running and that its values are in `.env`.
 
 ---
 

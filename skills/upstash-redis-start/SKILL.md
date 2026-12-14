@@ -1,6 +1,6 @@
 ---
 name: upstash-redis-start
-description: Provision a zero-config, no-signup, temporary Upstash Redis database for an AI agent with a single POST to https://upstash.com/start-redis, with no account, API key, or SDK setup required. Use when an agent needs scratch Redis right now and the user has not provided credentials, for short-term memory across tool calls, conversation history, a sub-agent work queue, ranked recall, or a quick prototype or demo. Covers idempotent creation and re-fetching credentials, calling the database through the body-style REST API or the official SDKs, and telling the user how to claim it. The database lives 3 days unless the user claims it; not for production data, PII, or secrets.
+description: Provision a zero-config, no-signup, temporary Upstash Redis database for an AI agent with a single POST to https://upstash.com/start-redis, with no account, API key, or SDK setup required. Use when an agent needs scratch Redis right now and the user has not provided credentials, for short-term memory across tool calls, a sub-agent work queue, ranked recall, or a quick prototype or demo. Ask the user before creating one. Covers idempotent creation and re-fetching credentials, calling the database through the body-style REST API or the official SDKs, and telling the user how to claim it. The database lives 3 days unless the user claims it; not for production data, PII, or secrets.
 license: MIT
 metadata:
   author: Upstash
@@ -13,7 +13,9 @@ A zero-config Redis database for AI agents — **no signup, no UI, no SDK setup*
 
 Use this when:
 - The agent needs Redis right now and the user has not given you credentials.
-- You want short-term memory across tool calls, conversation history, a sub-agent work queue, or recent-first ranked recall.
+- You want short-term memory across tool calls, a sub-agent work queue, or recent-first ranked recall.
+
+Ask the user before creating a database, and before storing anything from the conversation in it.
 
 This is built for quick experiments, prototypes, and demos rather than production workloads or anything tied to a real user account — the database is temporary and unauthenticated until claimed, so keep PII, secrets, and production credentials out of it.
 
