@@ -191,6 +191,11 @@ the box runs. Typing the box (`Box.create<Agent.ClaudeCode>({...})`) narrows
   thinking: { type: "enabled", budgetTokens: 8000 }, // Anthropic-backed models
 }
 
+// Agent.Antigravity → AntigravityAgentOptions
+{
+  effort: "high",                 // "low" | "medium" | "high" | "xhigh" | "max"
+}
+
 // Agent.Cursor → free-form Record<string, unknown>
 ```
 
@@ -199,11 +204,11 @@ Codex keys are converted to the backend's snake_case for you — always write th
 ### Harness & model
 
 `harness` is required (`provider` / `runner` are deprecated aliases). Model
-enums: `ClaudeCode`, `OpenAICodex`, `OpenCodeModel`, `CursorModel`,
+enums: `ClaudeCode`, `OpenAICodex`, `OpenCodeModel`, `CursorModel`, `GeminiModel`,
 `OpenRouterModel`, `VercelModel`, `NeonModel` — or any plain provider-prefixed string.
 
 ```ts
-import { ClaudeCode, OpenAICodex, OpenCodeModel, CursorModel, OpenRouterModel, VercelModel, NeonModel } from "@upstash/box"
+import { ClaudeCode, OpenAICodex, OpenCodeModel, CursorModel, GeminiModel, OpenRouterModel, VercelModel, NeonModel } from "@upstash/box"
 
 ClaudeCode.Fable_5_2     // "anthropic/claude-fable-5-2"
 ClaudeCode.Opus_5_5      // "anthropic/claude-opus-5-5" (also Sonnet_5_5, Haiku_5_5)
@@ -215,6 +220,7 @@ OpenAICodex.GPT_6_Astra  // "openai/gpt-6-astra"
 OpenAICodex.GPT_5_6      // "openai/gpt-5.6"
 OpenCodeModel.Claude_Opus_5   // "opencode/claude-opus-5"
 CursorModel.Composer_2_5 // "cursor/composer-2.5"
+GeminiModel.Gemini_4_Neon // "google/gemini-4-neon" (Antigravity harness, Gemini API key)
 OpenRouterModel.Claude_Opus_5 // "openrouter/anthropic/claude-opus-5"
 VercelModel.GPT_5_5      // "vercel/openai/gpt-5.5"
 NeonModel.GPT_5_5        // "neon/gpt-5-5" (Neon AI Gateway)
@@ -227,6 +233,7 @@ await box.configureModel("anthropic/claude-opus-4-8")
 import { inferDefaultProvider } from "@upstash/box"
 inferDefaultProvider("openai/gpt-5.6")   // Agent.Codex
 inferDefaultProvider("cursor/default")   // Agent.Cursor
+inferDefaultProvider("google/gemini-4-neon") // Agent.Antigravity
 inferDefaultProvider("neon/gpt-5-5")     // Agent.Codex (neon/gpt-oss-* and every other neon/ model: Agent.OpenCode)
 ```
 
