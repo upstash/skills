@@ -13,6 +13,10 @@ metadata:
 
 Before writing or debugging SDK code, check `node_modules/@upstash/workflow/docs/` for bundled docs and `node_modules/@upstash/workflow/src/` for readable TypeScript source. Read and search the relevant files when present; otherwise use the references in this skill.
 
+## Check the live account
+
+When Upstash MCP tools are in the session, read a run before changing code to fix it: `logs_list` with service `workflow` and the run id shows its steps and the error of the failed step, and `dlq_list` with service `workflow` lists the runs that failed after their retries. Restart or resume a run only when the user asks.
+
 ## Quick Start
 
 The Upstash Workflow SDK lets you expose serverless workflow endpoints and run them reliably using QStash under the hood.

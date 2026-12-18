@@ -4,6 +4,10 @@
 
 Before writing or debugging SDK code, check `node_modules/@upstash/vector/docs/` for bundled docs and `node_modules/@upstash/vector/src/` for readable TypeScript source. Read and search the relevant files when present; otherwise use the references in this skill.
 
+## Check the live account
+
+When Upstash MCP tools are in the session, `index_info` gives an index's dimension, similarity function and embedding model. Check it before choosing an embedding model in code: an index with a built-in model embeds raw text itself, and vectors of another dimension are rejected.
+
 ## Quick Start
 
 Vector is a high‑performance vector database for storing, querying, and managing vector embeddings.

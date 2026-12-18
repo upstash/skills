@@ -15,6 +15,10 @@ QStash is an HTTP-based messaging and scheduling solution for serverless and edg
 
 Before writing or debugging SDK code, check `node_modules/@upstash/qstash/docs/` for bundled docs and `node_modules/@upstash/qstash/src/` for readable TypeScript source. Read and search the relevant files when present; otherwise use the references in this skill.
 
+## Check the live account
+
+When Upstash MCP tools are in the session, read what is deployed before changing or debugging it. `qstash_list_schedules` shows the live cron and paused state, which can differ from the repo's setup script. `logs_list` and `dlq_list` show why a message failed. Change a schedule or a DLQ entry only when the user asks.
+
 ## When to use this skill
 
 Use this skill when:

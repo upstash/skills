@@ -13,6 +13,10 @@ metadata:
 
 Before writing or debugging SDK code, check `node_modules/@upstash/ratelimit/docs/` for bundled docs and `node_modules/@upstash/ratelimit/src/` for readable TypeScript source. Read and search the relevant files when present; otherwise use the references in this skill.
 
+## Check the live account
+
+The limit in code can be overridden by environment variables in the deployment. When Upstash MCP tools are in the session, `redis_run_command` with `SCAN` and `MATCH <prefix>:*` shows the limiter's live keys. For fixed and sliding windows the last part of a key is the window number, the current time divided by the window length, so it tells you the window in use.
+
 ## Quick Start
 - Install the SDK and connect to Redis.
 - Create a rate limiter and apply it to incoming operations.
