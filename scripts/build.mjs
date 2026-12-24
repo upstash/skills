@@ -83,6 +83,23 @@ writeFileSync(join(OUTPUT_DIR, "SKILL.md"), header + "\n" + entryLines + "\n");
 
 console.log(`Built upstash skill with ${entries.length} sub-skills.`);
 
+// Antigravity loads only the first 24,000 bytes of a SKILL.md body and drops the rest.
+// It reads skills/ from the repo root, so the combined skill counts too.
+const MAX_BODY_BYTES = 24000;
+const tooBig = [...skillFolders, "upstash"]
+  .map((folder) => {
+    const raw = readFileSync(join(SKILLS_DIR, folder, "SKILL.md"), "utf-8");
+    const body = raw.match(/^---\n[\s\S]*?\n---\n?([\s\S]*)$/)?.[1] ?? raw;
+    return { folder, bytes: Buffer.byteLength(body) };
+  })
+  .filter(({ bytes }) => bytes > MAX_BODY_BYTES);
+if (tooBig.length) {
+  console.error(`\n >> Error: a SKILL.md body must be at most ${MAX_BODY_BYTES} bytes, or Antigravity cuts it off. Move sections into pages beside it.\n`);
+  for (const { folder, bytes } of tooBig) console.error(`  ${folder}: ${bytes}`);
+  console.error();
+  process.exit(1);
+}
+
 // Step 6: Build claude-plugin/, the folder submitted to the Claude plugin directory.
 // The directory reads only the submitted folder, and from an unverified organization it
 // accepts only Markdown, text, JSON, YAML and a few image types, with no symlinks, no

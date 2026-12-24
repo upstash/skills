@@ -92,6 +92,8 @@ skills.sh matches multi-word searches against each skill's `description` (single
 
 `.antigravity-plugin/plugin.json` makes the repo root an Antigravity plugin: Antigravity reads that manifest first, and loads `skills/` and `mcp_config.json` (it uses `serverUrl`, not `url`) from the root. `.antigravity-plugin/README.md` is the Marketplace detail page. The MCP server signs in through OAuth with dynamic client registration, so the config carries no key. Install it locally with `agy plugin install <path to this repo>`, and check it with `agy plugin validate --strict .` before a release. Listing in the Antigravity Marketplace (`upstash@antigravity-plugins-partners`) goes through Google's partner intake form, linked from [Build plugins](https://antigravity.google/docs/build-plugins#publish-to-the-antigravity-marketplace).
 
+Antigravity loads only the first 24,000 bytes of a `SKILL.md` body (after the frontmatter) and drops the rest. `scripts/build.mjs` fails when any skill, the combined one included, goes over that. When it does, move whole sections into pages beside the `SKILL.md` and leave a one-line link in their place, as the Box, Vector and Workflow skills do.
+
 ## The plugin is titled "Upstash Redis"
 
 The skills and the MCP cover every Upstash product, and the descriptions list
